@@ -1,0 +1,6 @@
+.atlas*
+.env*
+*.sqlite*
+*.key
+*.pem
+*.log

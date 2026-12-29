@@ -1,0 +1,30 @@
+name: Fogg Atlas checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run check:ci
+      - name: Stage a clean source release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: git archive -o fogg-atlas.zip HEAD app lib public scripts LICENSE README.md FRAMEWORK.md GUIDE.md docs .github AGENTS.md EXPERIMENT-LAB.md ACCOUNT-SETUP.md RESEARCH-EVALUATION.md .gitignore .vercelignore .dockerignore next.config.mjs tsconfig.json package.json package-lock.json
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: fogg-atlas-source
+          path: fogg-atlas.zip
+          retention-days: 7

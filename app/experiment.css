@@ -1,0 +1,1089 @@
+.experiment button {
+  background: var(--panel, var(--field, #fffefa));
+  color: var(--ink);
+  padding: 8px 12px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.experiment button:hover {
+  background: var(--soft);
+}
+.exHeader,
+.exFooter,
+.exBar,
+.exSaved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.exHeader,
+.exFooter {
+  flex: none;
+  padding: 12px 20px;
+  justify-content: space-between;
+}
+.exHeader {
+  border-bottom: 1px solid var(--line);
+}
+.exHeader h1 {
+  font-size: clamp(21px, 5vw, 27px);
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+.exHeader button {
+  font-size: 22px;
+  padding: 0;
+  width: 36px;
+}
+.exFooter {
+  border-top: 1px solid var(--line);
+}
+.exScroll {
+  padding: 16px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.exScroll :is(input, textarea) {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.35;
+  height: auto;
+  min-width: 0;
+  background: var(--panel, var(--field));
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.exScroll label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.experiment :is(small, .exBadge) {
+  font-size: 13px;
+  color: var(--dim);
+}
+.exBadge {
+  font-weight: 700;
+}
+.exBar button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.experiment button.exReview {
+  background: var(--lime);
+  color: #141414;
+  border-color: var(--rim, #111);
+}
+.exGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.exInputs {
+  display: grid;
+  grid-template-columns: 1.26fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.exInputs b {
+  align-self: end;
+}
+.exMix {
+  margin-block: 10px;
+}
+.exMix input {
+  accent-color: #5772cc;
+  min-height: 26px;
+  padding: 0;
+}
+.exChart {
+  padding: 16px;
+  background: var(--soft);
+  border-radius: 16px;
+  align-self: start;
+}
+.exRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 8px;
+  align-items: center;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.exRow small,
+.exRow div {
+  grid-column: 1/-1;
+}
+.exRow div {
+  height: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--line);
+}
+.exRow i {
+  display: block;
+  height: 100%;
+  background: #437a38;
+}
+.exRow:nth-child(3) i {
+  background: #477ee2;
+}
+.exRow:nth-child(4) i {
+  background: #df6927;
+}
+.exScroll details {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.exScroll summary {
+  cursor: pointer;
+  font-weight: 670;
+  font-size: 14px;
+}
+.exSaved {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  padding-block: 10px;
+}
+.exSaved span {
+  flex: 1;
+  min-width: 120px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .exGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .exHeader,
+  .exFooter,
+  .exScroll {
+    padding: 12px;
+  }
+  .exBar,
+  .exFooter {
+    gap: 5px;
+  }
+  .experiment button:not([aria-label]) {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .exRow {
+    margin-top: 7px;
+  }
+  .exScroll :is(input, textarea) {
+    font-size: 16px;
+  }
+}
+@media (min-width: 640px) and (max-width: 760px) {
+  .atlasScreen > header .brand {
+    font-size: 17px;
+  }
+  .atlasScreen > header .account {
+    gap: 2px;
+  }
+}
+body .account .experiment button {
+  border-radius: 24px;
+}
+
+.routeHost:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.routeColumns {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.75fr) minmax(0, 2fr);
+  gap: 18px;
+}
+.routeControls,
+.routeMain,
+.routeStats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel, var(--field));
+  font-size: 14px;
+}
+.routeMain {
+  background: var(--soft);
+}
+.routeControls button {
+  font-size: 12px;
+  padding: 5px 9px;
+  min-height: 32px;
+}
+.routeControls .exBar {
+  gap: 4px;
+}
+.routeControls label span,
+.routeLane > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.routeLane svg {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  min-height: 16px;
+}
+.routeScroll input[type="range"] {
+  accent-color: #5378db;
+  padding: 0;
+  min-height: 22px;
+  cursor: pointer;
+}
+.routeScroll select {
+  font: inherit;
+  min-height: 36px;
+  color: var(--ink);
+  background-color: var(--panel, var(--field));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.routePair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.routeStats table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  width: 100%;
+}
+.routeStats :is(td, th) {
+  text-align: right;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.routeStats th:first-child {
+  text-align: left;
+  width: 44%;
+}
+.routeStats th div {
+  height: 6px;
+  background: var(--line);
+  margin-top: 4px;
+  border-radius: 4px;
+}
+.routeStats i {
+  display: block;
+  background: #647dbf;
+  height: 100%;
+  border-radius: inherit;
+}
+.routeStats tr:nth-child(2) i {
+  background: #d77e33;
+}
+.routeStats tr:nth-child(3) i {
+  background: #408765;
+}
+.routeScroll details {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.routeScroll details > summary {
+  padding: 5px 0;
+}
+.routeScroll .rateEditor {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+.rateGrid {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.rateEditor label {
+  margin-bottom: 10px;
+}
+.routeScroll a {
+  color: inherit;
+  text-decoration: underline;
+}
+.experiment :is(input, textarea, button, select, summary):focus-visible {
+  outline: 2px solid #6186ff;
+  outline-offset: 1px;
+}
+@media (max-width: 720px) {
+  .routeColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .routeControls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 10px;
+    gap: 7px;
+  }
+  .routeControls > :is(b, .exBar, .routePair, small) {
+    grid-column: 1/-1;
+  }
+  .routeControls label span {
+    font-size: 11px;
+    gap: 1px;
+    flex-wrap: wrap;
+  }
+  .routeControls .exBar button {
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+  .routeStats,
+  .routeMain {
+    padding: 10px;
+  }
+  .routeStats table,
+  .rateGrid,
+  .routeLane > div {
+    font-size: 12px;
+  }
+  .routeStats :is(td, th) {
+    padding: 4px;
+  }
+  .rateGrid {
+    grid-template-columns: 1fr repeat(3, minmax(0, 1fr));
+    font-size: 11px;
+    gap: 4px;
+  }
+  .rateGrid input {
+    padding: 6px 3px;
+  }
+  .routeScroll .rateEditor {
+    padding: 6px;
+  }
+}
+.routeMain .exBar select {
+  width: auto;
+  min-width: 76px;
+  margin-left: auto;
+}
+@media (min-width: 721px) {
+  .routeScroll {
+    gap: 9px;
+    padding-block: 12px;
+  }
+  .routeControls,
+  .routeMain,
+  .routeStats {
+    gap: 6px;
+    padding: 12px;
+  }
+  .routeColumns {
+    grid-template-columns: minmax(210px, 0.87fr) minmax(0, 1.8fr);
+    gap: 12px;
+  }
+  .routeScroll > .routeIntro {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .routeScroll > .routeIntro + details:not([open]) {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+  .routeStats :is(td, th) {
+    padding: 4px 6px;
+  }
+  .routeMain .exBar {
+    align-self: start;
+  }
+  .routeStats th div {
+    height: 4px;
+    margin-top: 3px;
+  }
+  .routeScroll input[type="range"] {
+    margin: 0;
+  }
+  .routeLane svg {
+    max-height: 37px;
+  }
+}
+@media (max-width: 720px) {
+  .routeMain .exBar select {
+    margin-left: 0;
+  }
+  .routeControls label span {
+    gap: 3px;
+  }
+}
+.experiment .exHeader button.labLang {
+  width: auto;
+  font-size: 14px;
+  padding-inline: 12px;
+  margin-left: auto;
+}
+.routeControls .eventSetting label {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  gap: 6px;
+  cursor: pointer;
+}
+.routeControls .eventSetting label b {
+  margin-left: auto;
+}
+.routeControls .eventSetting input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin: 0;
+  accent-color: #416a39;
+  padding: 0;
+  cursor: pointer;
+}
+.routeControls .eventSetting input[type="range"] {
+  display: block;
+}
+.routeControls .eventSetting input:disabled {
+  cursor: default;
+}
+@media (max-width: 720px) {
+  .routeControls .eventSetting {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+  .routeControls .eventSetting label {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+#lab-page:has(.experiment:not([hidden])) {
+  width: 100%;
+  height: 100dvh;
+  flex: none;
+  min-height: 0;
+}
+.atlasScreen
+  > main:has(#lab-page > .experiment:not([hidden]))
+  > :not(#lab-page),
+.desk:has(#lab-page > .experiment:not([hidden])) > .deskInner {
+  display: none !important;
+}
+.desk:has(#lab-page > .experiment:not([hidden])) {
+  padding: 0;
+  overflow: hidden;
+}
+.experiment:not([hidden]),
+.builderHost:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#lab-page .experiment {
+  height: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  --gutter: max(18px, calc((100vw - 1300px) / 2));
+  overflow: hidden;
+}
+.experiment .exHeader,
+.experiment .exFooter {
+  padding: 12px var(--gutter);
+  gap: 10px;
+}
+.experiment .exHeader {
+  justify-content: start;
+}
+.experiment .exHeader h1 {
+  font-size: clamp(20px, 3vw, 27px);
+  line-height: 1.15;
+  outline: none;
+}
+.experiment .exHeader button {
+  font-size: 14px;
+  width: auto;
+  padding: 7px 13px;
+}
+.experiment .exHeader .labHome:last-child {
+  margin-left: auto;
+}
+.experiment .exHeader .labLang + .labHome:last-child {
+  margin-left: 0;
+}
+.experiment .exScroll {
+  width: 100%;
+  max-width: 1340px;
+  align-self: center;
+  align-content: start;
+}
+.experiment > .exScroll {
+  max-width: 1040px;
+}
+.experiment .routeHost:not([hidden]) {
+  flex: 1;
+}
+.experiment .routeMain,
+.experiment .routeControls {
+  padding: 16px;
+  gap: 8px;
+}
+.experiment .routeMain {
+  background: var(--soft);
+}
+.experiment .routeMain svg {
+  max-height: 54px;
+}
+.experiment .routeStats th div {
+  height: 7px;
+}
+.studyScroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.studyLayout {
+  margin: 0 auto;
+  width: min(100%, 1340px);
+  display: grid;
+  grid-template-columns: minmax(270px, 0.82fr) minmax(0, 2fr);
+  gap: clamp(20px, 4vw, 62px);
+  padding: clamp(20px, 3vh, 36px) 20px;
+  align-items: start;
+}
+.studySide,
+.studyBody,
+.studyForm,
+.modelLinks,
+.studyFactors fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studySide {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel, var(--field));
+}
+.studySide label,
+.studyBody label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.studyLayout :is(input:not([type="range"]), textarea, select) {
+  color: inherit;
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  width: 100%;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  border-radius: 10px;
+}
+.studySide select {
+  padding-right: 34px;
+  font-size: clamp(13px, 1.15vw, 15px);
+}
+.studyLayout textarea {
+  font-weight: 450;
+  resize: vertical;
+  min-height: 64px;
+  max-height: 30vh;
+}
+.studyLayout small {
+  line-height: 1.5;
+  font-weight: 500;
+}
+.studyLayout .exReview {
+  min-height: 42px;
+}
+.studyLayout button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.studyLayout .modelLinks {
+  margin-top: 5px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  gap: 4px;
+  font-size: 14px;
+}
+.studyLayout .modelLinks button {
+  display: flex;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  padding-inline: 8px;
+  border-radius: 0;
+  text-align: left;
+}
+.studyLayout .modelLinks button:hover {
+  background: var(--soft);
+}
+.studyBody h2 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 41px);
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.studyBody p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.studyTag {
+  font: 600 12px var(--mono);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.studyEquation {
+  font: 500 14px/1.6 var(--mono);
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+.studyLine,
+.driverDef {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.studyFactors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
+  gap: 12px;
+}
+.studyFactors fieldset {
+  padding: 12px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel, var(--field));
+  align-content: start;
+  gap: 10px;
+}
+.studyFactors legend {
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: bold;
+}
+.studyFactors fieldset > input {
+  font-weight: 750;
+}
+.studyFactors label {
+  font-size: 13px;
+  gap: 3px;
+}
+.studyFactors label small {
+  font-size: 11px;
+}
+.labPlot {
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--panel, var(--field));
+  font-variant-numeric: tabular-nums;
+}
+.plotArea {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  margin: 10px 12px 30px 0;
+}
+.plotArea .scale,
+.axisEnds {
+  display: flex;
+  justify-content: space-between;
+  font: 12px var(--mono);
+  color: var(--dim);
+}
+.plotArea .scale {
+  flex-direction: column;
+  text-align: right;
+  padding-block: calc(clamp(165px, 30dvh, 310px) / 9 - 7px);
+}
+.plotGraph {
+  position: relative;
+  height: clamp(165px, 30dvh, 310px);
+}
+.plotGraph svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plotGraph i {
+  position: absolute;
+  height: 13px;
+  width: 13px;
+  transform: translate(-50%, -50%);
+  border: 3px solid;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.plotGraph input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: ew-resize;
+  opacity: 0;
+}
+.plotGraph:focus-within {
+  outline: 2px solid #6186ff;
+  outline-offset: 7px;
+}
+.axisEnds {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+}
+.readValue {
+  background: var(--soft);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 650;
+}
+.readValue b {
+  font: 600 19px var(--mono);
+}
+.labPlot table {
+  margin-top: 12px;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.labPlot :is(th, td) {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.labPlot th:first-child {
+  text-align: left;
+}
+.labPlot th i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+@media (min-width: 950px) {
+  .studySide {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100dvh - 110px);
+    overflow: auto;
+  }
+}
+@media (max-width: 940px) {
+  .studyLayout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .studyLayout .studySide {
+    padding: 14px;
+    gap: 10px;
+  }
+  .studySide .modelLinks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .studySide .modelLinks > b {
+    width: 100%;
+  }
+  .studyLayout .modelLinks button {
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .studySide textarea {
+    height: 72px;
+  }
+  .studySide select {
+    font-size: 15px;
+  }
+}
+@media (max-width: 600px) {
+  .experiment .exHeader {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 10px;
+  }
+  .experiment .exHeader button,
+  .experiment .exHeader button.labLang {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .experiment .exHeader h1 {
+    font-size: clamp(16px, 4.6vw, 22px);
+    white-space: nowrap;
+  }
+  .studyLayout {
+    padding: 12px;
+    gap: 18px;
+  }
+  .studyFactors {
+    grid-template-columns: 1fr;
+  }
+  .studyFactors fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studyFactors fieldset > input {
+    grid-column: 1/-1;
+  }
+  .studyLayout :is(input:not([type="range"]), textarea) {
+    font-size: 16px;
+  }
+  .labPlot {
+    padding: 12px;
+  }
+  .labPlot table {
+    table-layout: fixed;
+    font-size: 12px;
+  }
+  .labPlot th:first-child {
+    width: 43%;
+  }
+  .studyLayout .studyLine button {
+    min-height: 40px;
+  }
+}
+#lab-page:empty,
+#lab-page:not(:has(.experiment:not([hidden]))) {
+  display: none;
+}
+.atlasScreen > main:has(#lab-page > .experiment:not([hidden])) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  overflow: hidden;
+}
+.atlasScreen main #lab-page {
+  height: 100%;
+}
+.atlasScreen .experiment .studySide {
+  max-height: calc(100dvh - 180px);
+}
+@media (max-width: 940px) {
+  .atlasScreen .experiment .studySide {
+    max-height: none;
+  }
+}
+@media (max-width: 360px) {
+  .atlasScreen .settingsHome .preferences label.fieldSetting {
+    padding-inline: 6px;
+  }
+  .atlasScreen .settingsHome .preferences .fieldSetting select {
+    font-size: 12px;
+    padding-left: 9px;
+    padding-right: 30px;
+  }
+}
+.routeColumns.in3d {
+  align-items: start;
+}
+.routeMain:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  padding: 18px 4vw;
+}
+.routeMain:fullscreen .streetWindow {
+  flex: 1;
+  min-height: 180px;
+  max-height: none;
+}
+.routeMain:fullscreen .routeLane svg {
+  max-height: 12vh;
+}
+.routeMain .viewSwitch {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 3px;
+  gap: 3px;
+}
+.routeMain .viewSwitch button {
+  min-width: 55px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 0;
+}
+.routeMain .viewControls select {
+  margin: 0;
+  max-width: 100%;
+  min-width: 95px;
+}
+.streetWindow {
+  height: clamp(240px, 44dvh, 590px);
+  cursor: grab;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 14px;
+  background: #1f2938;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  color: white;
+}
+.streetWindow:focus-visible {
+  outline: 3px solid #5896e0;
+  outline-offset: 3px;
+}
+.streetWindow:active {
+  cursor: grabbing;
+}
+.streetCanvas,
+.streetCanvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.streetWindow.soft .streetCanvas {
+  filter: blur(5px);
+  transform: scale(1.05);
+}
+.streetWindow.narrow .streetCanvas {
+  mask-image: radial-gradient(circle closest-side, black 45%, transparent 100%);
+}
+.streetHUD {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  border-radius: 24px;
+  background: #101b2cda;
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 650;
+  pointer-events: none;
+}
+@media (min-width: 1050px) {
+  .experiment .routeScroll {
+    max-width: 1540px;
+    padding-inline: 3vw;
+  }
+  .routeColumns.in3d {
+    grid-template-columns: clamp(260px, 22vw, 340px) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1150px) {
+  .experiment .routeMain:not(:fullscreen) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .routeMain:not(:fullscreen) > :not(.playbackBar, .routeViewBar) {
+    grid-column: 1 / -1;
+  }
+  .routeMain:not(:fullscreen) > .routeViewBar {
+    gap: 12px;
+  }
+  .routeMain:not(:fullscreen) > .playbackBar {
+    justify-self: end;
+    align-self: center;
+  }
+}
+
+/* The three views use the same time and metres per pixel. */
+.experiment .routeMain{align-content:start}
+.streetCompare{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.routeCard{
+  background:#192d3e;color:#fbfbfa;border-radius:13px;
+  overflow:hidden;font-variant-numeric:tabular-nums;
+  display:flex;flex-direction:column;
+}
+.routeCard>div, .experiment .routeCard>small{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  flex-wrap:wrap;padding:9px 12px;font-size:13px;
+}
+.routeCard>div:first-child{background:#12232e;min-height:54px}
+.routeCard>div:first-child span{color:#c7ff69;font-size:12px}
+.routeCard .routeReadout{background:#12232e;padding-bottom:3px}
+.experiment .routeCard>small{font-size:12px;color:#dcf0ff;background:#12232e;padding-top:2px;flex:1}
+.experiment .routeMain .routeCard>svg{
+  display:block;width:100%;height:clamp(204px,32dvh,370px);max-height:none;
+}
+.experiment .routeMain:fullscreen .routeCard>svg{height:clamp(200px,55dvh,650px)}
+.routeMain:fullscreen{justify-content:safe center}
+.proposalBox,.timingEditor[open]{display:grid;gap:10px;background:var(--soft);border-radius:14px;padding:12px}
+.timingFields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.timingEditor input{max-width:180px}
+.metricWindow{overflow:auto}
+.travelStats table{min-width:650px}
+.travelStats th:first-child{width:24%}
+.routePair>*{min-width:0}
+.routePair select{width:100%}
+@media(max-width:980px){
+  .streetCompare{gap:5px}
+  .routeCard>div,.experiment .routeCard>small{padding:7px;font-size:12px}
+  .routeCard>div:first-child{min-height:76px;align-content:space-between}
+  .timingFields{grid-template-columns:1fr 1fr}
+}
+@media(max-width:540px){
+  .experiment .routeMain{padding:8px}
+  .routeCard>div,.experiment .routeCard>small{font-size:11px;padding:5px;line-height:1.25}
+  .routeCard .routeReadout{display:grid}
+  .routeCard .routeReadout strong{font-size:10px}
+  .experiment .routeMain:not(:fullscreen) .routeCard>svg{height:42vw}
+}
+
+.contactRow {margin:8px 0}
+.proposalBox small{display:block}
+
+.versionRows > div {border-top:1px solid var(--line); padding:12px 0; overflow-wrap:anywhere}
+.versionValues {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;line-height:1.55;font-size:14px}
+.versionValues small {display:block;margin:4px 0;font-weight:700}
+.versionReview .row {position:sticky;bottom:0;padding:12px 0;background:var(--paper);gap:10px;flex-wrap:wrap}
+@media (max-width:620px){.versionValues {grid-template-columns:1fr;gap:4px}}

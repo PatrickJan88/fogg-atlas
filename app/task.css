@@ -1,0 +1,360 @@
+.atlasScreen .wrap.lab.taskChat {
+  width: min(92%, 1190px);
+}
+.chatEntry {
+  background: var(--panel);
+}
+.chatHeading,
+.chatLine,
+.taskAuthor,
+.inputLinks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.chatHeading h1 {
+  font-size: clamp(23px, 3.8dvh, 36px);
+  margin: 0;
+}
+.chatHeading select {
+  width: auto;
+  max-width: 40%;
+  margin-left: auto;
+  font-size: 14px;
+  padding-block: 8px;
+}
+.taskLayout {
+  display: grid;
+  grid-template-columns: clamp(225px, 23%, 290px) minmax(0, 1fr);
+  gap: clamp(14px, 2.4vw, 36px);
+  flex: 1;
+  min-height: 0;
+}
+.taskSteps,
+.taskStream {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.taskSteps {
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+.taskSteps small,
+.taskChat small,
+.taskChat time {
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+.taskRoute {
+  display: grid;
+  gap: 4px;
+  padding: 4px 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.taskRoute strong {
+  font-size: 18px;
+}
+.taskList button {
+  width: 100%;
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  grid-template-columns: 34px minmax(0, 1fr) 18px;
+  font-size: 14px;
+  text-align: left;
+  border-radius: 12px;
+  font-weight: 660;
+}
+.taskList button small {
+  display: block;
+  font-size: 12px;
+}
+.taskList button.upNext,
+.taskList button.picked,
+.taskList button:hover:not(:disabled) {
+  background: var(--soft);
+}
+.taskList button.picked {
+  box-shadow: inset 3px 0 var(--iris);
+}
+.taskList .stepDone {
+  color: var(--green);
+}
+.taskList button:disabled {
+  opacity: 0.68;
+}
+.taskChat .chatKey {
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  padding: 12px 4px 0;
+}
+.taskChat .eventFeed {
+  padding: 2px 14px 6px 4px;
+  scroll-padding: 8px;
+}
+.taskChat time {
+  font: 11px var(--mono);
+}
+.chatUser,
+.taskMessage {
+  max-width: 95%;
+  padding: 14px 18px;
+  border-radius: 18px 18px 18px 4px;
+  margin-bottom: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  width: fit-content;
+}
+.chatUser {
+  margin-left: auto;
+  max-width: 86%;
+  background: var(--soft);
+  border-radius: 18px 18px 4px 18px;
+  white-space: pre-wrap;
+}
+.chatUser small {
+  display: block;
+  margin-bottom: 5px;
+}
+.taskAuthor {
+  gap: 8px;
+}
+.taskAuthor time {
+  margin-left: auto;
+}
+.taskAuthor .portrait {
+  width: 29px;
+  height: 29px;
+}
+.taskMessage p {
+  margin: 8px 0 0;
+}
+.taskMessage .rich {
+  font-size: 15px;
+}
+.taskMessage .rich :last-child {
+  margin-bottom: 0;
+}
+.taskMessage.taskStart {
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  border-left: 3px solid var(--line);
+  border-radius: 0;
+  padding: 4px 14px;
+  margin: 17px 0 10px 12px;
+}
+.taskMessage.focused {
+  outline: 2px solid var(--iris);
+  outline-offset: 1px;
+}
+.taskMessage details {
+  font-size: 13px;
+  margin-top: 8px;
+}
+.taskMessage summary {
+  cursor: pointer;
+}
+.taskMessage .ref {
+  display: inline;
+  padding: 0;
+}
+.taskMessage details .ref {
+  display: block;
+  margin: 6px 0;
+  text-align: left;
+}
+.inputLinks {
+  margin-top: 9px;
+  gap: 5px;
+}
+.inputLinks button {
+  background: var(--soft);
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-weight: 600;
+}
+.inputLinks button:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.taskNotice {
+  font-size: 13px;
+  text-align: center;
+  color: var(--dim);
+  margin: 14px 0;
+}
+.citeFlag {
+  background: #ffebb0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #392800;
+}
+.chatDecision {
+  padding: 12px 16px;
+  max-height: 42%;
+  overflow: auto;
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 20px;
+}
+.chatDecision > * + * {
+  margin-top: 7px;
+}
+.chatDecision textarea,
+.chatDecision input {
+  font-size: 14px;
+  padding: 9px 13px;
+}
+.chatDecision textarea {
+  display: block;
+  height: 48px;
+  resize: none;
+}
+.chatDecision label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.chatDecision input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--ink);
+}
+.chatLine:first-child .textbtn {
+  padding-block: 3px;
+  margin-left: auto;
+}
+.taskPrompt {
+  display: block;
+  max-height: 54px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  .taskLayout {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .taskStream {
+    flex: 1;
+    gap: 8px;
+  }
+  .taskSteps {
+    padding: 0;
+    background: transparent;
+    border: none;
+    flex: none;
+  }
+  .taskChat .chatKey,
+  .taskRoute {
+    display: none;
+  }
+  .taskChat .taskList {
+    flex: auto;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0 0 4px;
+    scrollbar-gutter: auto;
+  }
+  .taskList button {
+    background: var(--panel);
+    white-space: nowrap;
+    grid-template-columns: 24px auto 15px;
+    gap: 7px;
+    font-size: 12px;
+    padding: 6px 9px;
+    width: auto;
+  }
+  .taskList .portrait {
+    width: 24px;
+    height: 24px;
+  }
+  .taskList button small {
+    font-size: 10px;
+  }
+  .chatHeading {
+    gap: 6px;
+  }
+  .chatHeading select {
+    max-width: 100%;
+    width: 100%;
+    margin-left: 0;
+    padding: 4px 8px;
+  }
+  .taskChat .eventFeed {
+    padding-right: 4px;
+  }
+  .taskChat .taskMessage,
+  .taskChat .chatUser {
+    max-width: 98%;
+    padding: 11px 12px;
+    font-size: 14px;
+  }
+  .taskChat .taskMessage.taskStart {
+    margin-left: 2px;
+  }
+  .taskChat .taskAuthor {
+    gap: 5px;
+  }
+  .taskChat .taskAuthor small {
+    font-size: 11px;
+  }
+  .taskChat .rich {
+    font-size: 14px;
+  }
+  .chatDecision {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .chatLine {
+    gap: 6px;
+  }
+  .chatLine .primary,
+  .chatLine .pill {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 540px) {
+  .taskChat .taskSteps {
+    display: none;
+  }
+  .taskLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .taskChat .chatHeading select {
+    max-width: 34%;
+  }
+  .chatDecision {
+    max-height: 44%;
+  }
+}
+@media (max-width: 660px) {
+  .atlasScreen .transcript .row.meta {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .atlasScreen .transcript .meta b {
+    white-space: nowrap;
+  }
+  .atlasScreen .transcript .meta button {
+    margin-left: auto;
+  }
+  .atlasScreen .transcript .meta small {
+    flex: 1 0 100%;
+    text-align: left;
+    margin-left: 0;
+  }
+}

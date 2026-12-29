@@ -1,0 +1,7 @@
+.atlas*
+.env*
+.git
+node_modules
+.next
+*.sqlite*
+*.log

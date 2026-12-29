@@ -1,0 +1,346 @@
+.loginPage,
+.desk {
+  --field: #fffefa;
+  --edge: #171823;
+  --town: url(/land10.png);
+  height: 100dvh;
+  overflow: auto;
+  color: var(--ink);
+  background: var(--paper);
+  padding: clamp(12px, 3vw, 32px);
+}
+@media (prefers-color-scheme: dark) {
+  .loginPage,
+  .desk {
+    color-scheme: dark;
+    --town: url(/city-60-night.png);
+    --field: #20273b;
+    --paper: #121624;
+    --ink: #f6f3eb;
+    --line: #3d465d;
+    --soft: #2c334a;
+    --dim: #babfd3;
+    --edge: #060918;
+  }
+}
+.loginPage {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 4vw, 36px);
+}
+.loginCard {
+  flex: none;
+  margin: auto;
+  width: min(100%, 380px);
+  min-width: 0;
+}
+
+.deskArt {
+  background: var(--town) center 72% / cover;
+  image-rendering: pixelated;
+  position: relative;
+  height: clamp(80px, 15vh, 150px);
+  border-bottom: 1px solid var(--line);
+}
+
+.deskArt img {
+  position: absolute;
+  height: 78%;
+  right: 12%;
+  top: 9%;
+  image-rendering: pixelated;
+}
+.loginBody {
+  padding-block: clamp(4px, 1vh, 14px);
+  display: grid;
+  gap: 12px;
+}
+.loginBrand,
+.deskBrand {
+  display: flex;
+  align-items: center;
+  font-size: 19px;
+  letter-spacing: -0.8px;
+  gap: 6px;
+  font-weight: 850;
+}
+.loginBrand img,
+.deskBrand img {
+  width: 24px;
+  image-rendering: pixelated;
+}
+.loginBody h1,
+.desk h1 {
+  font-size: clamp(26px, 5vw, 34px);
+  line-height: 1.15;
+  margin: 0 0 4px;
+  letter-spacing: -1.3px;
+}
+.socialRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.socialRow button,
+.deskBtn {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  font-weight: 700;
+  min-height: 44px;
+  flex-wrap: wrap;
+  padding: 9px 10px;
+  gap: 3px 7px;
+  line-height: 1.25;
+}
+
+.socialRow button:hover,
+.deskBtn:hover {
+  background: var(--soft);
+}
+.socialRow button {
+  justify-content: center;
+}
+.socialRow svg {
+  font-size: 20px;
+}
+.orLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.orLine:before,
+.orLine:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.loginBody form,
+.loginBody label,
+.desk form,
+.desk label {
+  display: grid;
+  gap: 10px;
+}
+.loginBody label,
+.desk label {
+  font-size: 14px;
+  font-weight: 700;
+  gap: 4px;
+}
+.loginBody input,
+.desk input,
+.desk textarea {
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 12px;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 500;
+  min-width: 0;
+}
+.loginSubmit {
+  background: var(--lime);
+  font-weight: 800;
+  border: 1px solid var(--edge);
+  color: #141414;
+  border-radius: 30px;
+  min-height: 46px;
+  padding: 9px 18px;
+  margin-top: 4px;
+}
+.loginSubmit:hover {
+  filter: brightness(0.94);
+}
+.loginLink,
+.desk a {
+  font-size: 14px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 650;
+}
+.desk small {
+  color: var(--dim);
+}
+.loginBody p,
+.desk p {
+  margin: 0;
+  line-height: 1.45;
+}
+.loginBody p[role="status"],
+.deskNotice {
+  font-size: 14px;
+  padding: 10px 12px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+@media (max-height: 760px) {
+  .loginBody {
+    gap: 9px;
+    padding-block: 14px;
+  }
+  .loginBody form {
+    gap: 6px;
+  }
+}
+.deskInner {
+  width: min(100%, 850px);
+  height: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2vh, 20px);
+}
+.deskBar,
+.deskList article {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.deskBar button,
+.deskList article button {
+  flex: none;
+}
+.deskArt {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.deskTabs {
+  display: flex;
+  background: var(--soft);
+  border-radius: 30px;
+  padding: 4px;
+  align-self: start;
+}
+.deskTabs button {
+  border-radius: 24px;
+  padding: 9px clamp(12px, 3vw, 27px);
+  font-size: 14px;
+  font-weight: 720;
+}
+.deskTabs button[aria-pressed="true"] {
+  background: var(--lime);
+  color: #141414;
+}
+.deskList,
+.deskProfile {
+  overflow: auto;
+  min-height: 0;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.deskList article {
+  border-top: 1px solid var(--line);
+  padding: 16px 3px;
+}
+.deskList .noData {
+  background: var(--field);
+  margin: 0;
+}
+.deskProfile {
+  display: grid;
+  gap: 16px;
+  max-width: 480px;
+  padding: 2px;
+}
+.deskProfile summary {
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+@media (max-height: 680px) {
+  .deskArt {
+    display: none;
+  }
+}
+.deskProfile select {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  width: 100%;
+}
+.desk input::placeholder,
+.desk textarea::placeholder,
+.loginBody input::placeholder {
+  color: var(--dim);
+}
+.practice h2 {
+  margin: 8px 0;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+}
+.practice details {
+  padding: 12px;
+  background: var(--field);
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.practice summary {
+  font-weight: 750;
+  cursor: pointer;
+}
+.practice details > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.practice blockquote {
+  margin: 8px 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--iris);
+}
+.practice .ref {
+  color: var(--ink);
+  display: block;
+  text-decoration: underline;
+  text-align: left;
+  margin-top: 8px;
+  white-space: normal;
+}
+.practice .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.practice small {
+  display: block;
+}
+@media (max-width: 480px) {
+  .deskTabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .deskTabs button {
+    padding: 9px 5px;
+    flex: auto;
+    font-size: 13px;
+  }
+}
+
+.loginPage button, .deskTabs button, .deskBtn {
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  padding-inline: 12px;
+}
+.loginPage .loginLink { padding: 5px 12px; }
+@media (max-height: 700px) {
+  .loginPage { padding-block: 10px; }
+  .loginPage .loginBody { gap: 7px; padding-block: 0; }
+  .loginPage .socialRow, .loginPage form { gap: 6px; }
+  .loginPage input { padding-block: 8px; }
+}
+
+.deskTabs { max-width: 100%; }
+@media (max-width: 420px) {
+  .deskTabs button { padding-inline: 8px; font-size: clamp(11px,3.2vw,13px); }
+  .desk h1 { font-size: clamp(21px,6vw,25px); }
+}

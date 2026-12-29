@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.atlas/
+*.tsbuildinfo
+.env*
+.DS_Store
+
+.atlas-shared/
+*.sqlite*
+*.log
+*.pem
+*.key
+
+.atlas-preview/

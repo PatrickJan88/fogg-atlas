@@ -1,0 +1,48 @@
+{
+  "name": "fogg-atlas",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "plan": "node scripts/plan.mjs",
+    "dev": "node scripts/start.cjs dev",
+    "build": "next build --webpack",
+    "start:shared": "node scripts/start.cjs shared",
+    "start": "node scripts/start.cjs local",
+    "art": "node scripts/atlas.cjs && node scripts/portraits.cjs",
+    "check": "tsc --noEmit",
+    "test:pilot": "node scripts/check-orchestration.cjs --pilot A && node scripts/check-orchestration.cjs --pilot B && node scripts/check-orchestration.cjs --pilot C",
+    "test:simulation": "node --experimental-strip-types scripts/check-quality.mjs && node --experimental-strip-types scripts/check-experiment.mjs && node --experimental-strip-types scripts/check-evidence.mjs && node --experimental-strip-types scripts/check-preflight.mjs && node --experimental-strip-types scripts/check-workflows.mjs && NODE_ENV=test node --experimental-strip-types scripts/check-reviews.mjs && node --experimental-strip-types scripts/check-free.mjs && NODE_ENV=test node --experimental-strip-types scripts/check-grok.mjs && NODE_ENV=test node --experimental-strip-types scripts/check-specialists.mjs && node scripts/check-orchestration.cjs",
+    "test": "npm run test:simulation && node scripts/check-local.mjs",
+    "preview:accounts": "node scripts/start.cjs preview",
+    "check:ci": "npm run check && node scripts/check-boundaries.cjs && node scripts/check-custom.cjs && npm run test:simulation && npm run test:pilot && npm run test:personas && npm run build && node scripts/ci-accounts.mjs",
+    "test:personas": "node scripts/check-orchestration.cjs --personas"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@phosphor-icons/react": "^2.1.10",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "better-auth": "1.7.31",
+    "next": "^16.5.2",
+    "nodemailer": "10.6.8",
+    "pdfjs-dist": "^5.4.624",
+    "pngjs": "^7.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "saxes": "^6.0.0",
+    "three": "0.184.0",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.2",
+    "@types/three": "0.184.0",
+    "prettier": "^3.10.3"
+  }
+}

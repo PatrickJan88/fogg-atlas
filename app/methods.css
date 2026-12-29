@@ -1,0 +1,375 @@
+.atlasScreen dialog:has(.methodView) {
+  width: min(1140px, 96vw);
+  max-width: 96vw;
+  max-height: 96dvh;
+}
+.atlasScreen dialog:has(.methodView) .dialogbody {
+  padding: 18px 24px 12px;
+  max-height: calc(96dvh - 3px);
+}
+.atlasScreen dialog:has(.methodView) .dialogbody > .row.spread:first-child {
+  top: -18px;
+  padding: 4px 0;
+  margin: 0;
+}
+.methodView {
+  margin: 0;
+  --accent: #bcf869;
+}
+.methodBar,
+.methodFooter,
+.phaseTabs,
+.methodTitle,
+.methodCaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.methodBar,
+.methodFooter {
+  justify-content: space-between;
+}
+.methodBar {
+  margin: 2px 0 6px;
+  font-size: 14px;
+}
+.methodFooter {
+  margin: 6px 0 0;
+  color: var(--dim);
+}
+.methodFooter .textbtn {
+  padding-block: 3px;
+}
+.methodGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+.methodCard,
+.methodFocus,
+.methodWhy {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.methodCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 3px;
+  text-align: left;
+  padding: clamp(10px, 1.8dvh, 18px);
+  color: var(--ink);
+}
+.methodCard:hover,
+.methodCard:focus-visible {
+  border-color: var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+.methodCard:nth-child(2),
+.methodCard:nth-child(6) {
+  --accent: #ffcb98;
+}
+.methodCard:nth-child(3),
+.methodCard:nth-child(5) {
+  --accent: #c2d7ff;
+}
+.methodTitle {
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.2;
+}
+.methodTitle small,
+.methodCaption span,
+.exampleText small {
+  font: 500 12px var(--mono);
+  letter-spacing: 0.03em;
+  color: var(--dim);
+}
+.methodTitle svg {
+  margin-left: auto;
+}
+.methodGraph {
+  display: block;
+  width: 100%;
+  height: clamp(98px, 16.3dvh, 160px);
+  margin: 3px 0;
+  font:
+    650 12px "DM Sans Variable",
+    sans-serif;
+}
+.methodGraph .graphNode {
+  fill: var(--paper);
+  stroke: var(--dim);
+  stroke-width: 1;
+}
+.methodGraph text {
+  fill: var(--ink);
+}
+.methodGraph .lit .graphNode {
+  fill: var(--accent);
+  stroke: #25251d;
+}
+.methodGraph .lit text {
+  fill: #151915;
+}
+.signalDot {
+  fill: var(--orange);
+  stroke: var(--ink);
+  animation: transmit 1.24s ease-in-out infinite;
+}
+@keyframes transmit {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+.methodCaption,
+.methodCard .fit {
+  font-size: 14px;
+  line-height: 1.32;
+}
+.methodCard .fit {
+  color: var(--dim);
+}
+.methodCaption {
+  min-height: 2.65em;
+  font-weight: 600;
+  justify-content: flex-start;
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
+}
+.methodCaption span {
+  flex: none;
+}
+.methodFocus {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+  padding: clamp(15px, 3vw, 34px);
+  margin: 12px 0;
+}
+.methodFocus h3 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+.methodFocus .methodGraph {
+  height: clamp(145px, 26dvh, 270px);
+}
+.methodFocus .phaseText {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+}
+.phaseTabs {
+  justify-content: center;
+}
+.phaseTabs button {
+  width: 34px;
+  height: 34px;
+  font-weight: 700;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.phaseTabs [aria-pressed="true"] {
+  background: var(--accent);
+  color: #161815;
+  border-color: #161815;
+}
+.exampleText {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+  display: grid;
+  gap: 8px;
+  align-content: center;
+  justify-items: start;
+}
+.exampleText small {
+  text-transform: uppercase;
+  margin-top: 10px;
+}
+.methodFocus .exampleText p {
+  font-size: 16px;
+  color: var(--ink);
+}
+.exampleText .pill {
+  margin-top: 12px;
+}
+.methodWhy {
+  padding: 12px 16px;
+  margin-block: 8px;
+  font-size: 14px;
+}
+.methodWhy b {
+  margin-right: 12px;
+}
+.methodWhy button,
+.flowName {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 650;
+}
+.methodWhy [aria-pressed="true"] {
+  background: var(--lime);
+  color: #191b16;
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+.methodWhy p {
+  margin-top: 6px;
+}
+.methodLink {
+  font-size: 14px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.rosterTop .methodLink {
+  margin-left: auto;
+}
+.methodNote {
+  font-size: 13px;
+  color: var(--dim);
+  display: block;
+  margin: 6px 0;
+}
+.boardNote {
+  margin: 16px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.boardNote button.ref {
+  display: block;
+  text-align: left;
+  margin-top: 8px;
+}
+@media (min-width: 951px) and (max-height: 770px) {
+  .methodGrid {
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .methodCard {
+    padding: 10px 12px;
+  }
+  .methodCard .methodGraph {
+    height: clamp(80px, 15dvh, 112px);
+  }
+  .methodCaption,
+  .methodCard .fit {
+    font-size: 13px;
+  }
+}
+@media (max-width: 950px) {
+  .methodGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 750px) {
+  .methodFocus {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .exampleText {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 4px 0;
+  }
+  .methodFocus .methodGraph {
+    height: 150px;
+  }
+  .methodBar,
+  .methodFooter {
+    flex-wrap: wrap;
+  }
+  .atlasScreen dialog:has(.methodView) .dialogbody {
+    padding: 14px;
+  }
+  .atlasScreen dialog:has(.methodView) .dialogbody > .row.spread:first-child {
+    top: -14px;
+  }
+  .methodCard .methodGraph {
+    height: 105px;
+  }
+  .rosterTop {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 610px) {
+  .methodGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .methodGraph {
+    max-width: 400px;
+    margin-inline: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signalDot {
+    animation: none;
+    offset-distance: 50%;
+  }
+}
+.extraReview {
+  max-width: 100%;
+  margin: 0;
+}
+.extraReview summary {
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--dim);
+  font-weight: 600;
+}
+.extraReview[open] {
+  flex-basis: 100%;
+}
+.extraReview small {
+  display: block;
+  color: var(--dim);
+  margin: 8px 0;
+}
+@media (min-width: 365px) and (max-width: 760px) {
+  .landing .hero .tools .primary.launch {
+    width: auto;
+    gap: 3px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .landing .launch > span {
+    display: inline;
+  }
+  .landing .launch > span span {
+    display: none;
+  }
+}
+.verdictHint {
+  flex: 1 0 100%;
+  color: var(--dim);
+  font-size: 14px;
+}
+.sameAnswer {
+  background: var(--soft);
+  border-inline-start: 4px solid var(--orange);
+  padding: 10px 12px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+.revisionField {
+  display: block;
+  margin: 8px 0 12px;
+}
+.atlasScreen .meta {
+  flex-wrap: wrap;
+}
+.atlasScreen .meta small,
+.flowName {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+dialog[aria-label="Request revision"] .ref {
+  display: block;
+  text-align: left;
+  margin: 6px 0;
+}
