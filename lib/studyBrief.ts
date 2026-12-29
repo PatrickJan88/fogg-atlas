@@ -55,7 +55,7 @@ export function studyGap(original: string, field: Field): Prompt | undefined {
       "Comparison",
       "What will you compare?",
       mobility
-        ? ["White cane vs WeWALK vs Glide", "Suggest alternatives"]
+        ? ["Traditional white cane vs sensor-assisted cane vs computer vision cane", "Suggest alternatives"]
         : ["Current vs proposed", "With vs without", "Suggest alternatives"],
     );
   if (

@@ -80,7 +80,7 @@ export type Step = {
   round?: number;
   role: Role | "Search" | "Head of PM";
   task: string;
-  provider?: "Codex" | "Gemini" | "Scheduler" | "OpenRouter" | LocalModel;
+  provider?: string;
   result?: string;
   completedAt?: number;
   model?: string;
@@ -108,6 +108,7 @@ export type Turn = {
     idea: string;
   };
   simulation?: import("./simulator").Study;
+  assignments?: Record<string, string>;
   freeCrew?: boolean;
   routerFailed?: boolean;
   readings?: Record<number, Reading>;
@@ -243,18 +244,8 @@ export const continents = [
 ] as const;
 export const cities = [5, 60, 14, 61, 2, 8, 17, 62];
 export const atNight = (scene: number) => cities.indexOf(scene) >= 4;
-export function transport(scene: number): Vehicle {
-  const rides: Vehicle[] = [
-    "balloon",
-    "rail",
-    "balloon",
-    "omnibus",
-    "omnibus",
-    "steamer",
-    "riverboat",
-    "clipper",
-  ];
-  return rides[cities.indexOf(scene)] ?? "balloon";
+export function transport(_scene: number): Vehicle {
+  return "balloon";
 }
 export function backdrop(scene: number, night = atNight(scene)) {
   if (scene === 17) return night ? "/stockholm.png" : "/city-17-day.png";
@@ -325,11 +316,29 @@ export const factories = [
     task: "Debate the strength of the evidence for the central claim. Give both sides, then explain which points still require human judgment.",
   },
 ] as const;
+export function outsideAgent(t: Turn, step?: Step) {
+  if (
+    !step ||
+    step.kind === "audit" ||
+    ["Director", "Head of PM", "Search"].includes(step.role)
+  )
+    return;
+  const name = t.assignments?.[step.role];
+  return name && name !== "Codex" && name !== "Gemini" ? name : undefined;
+}
 export function usesGemini(
   role: Step["role"],
   reviewer: boolean,
   factory?: number,
+  assignments?: Turn["assignments"],
 ) {
+  if (
+    role !== "Director" &&
+    role !== "Head of PM" &&
+    role !== "Search" &&
+    assignments?.[role]
+  )
+    return reviewer && assignments[role] === "Gemini";
   return (
     reviewer &&
     (role === "Head of PM" ||

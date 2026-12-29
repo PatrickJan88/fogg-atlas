@@ -81,7 +81,7 @@ const latest = (data) => data.voyages.find((v) => v.id === id);
 try {
   assert.equal(latest(tmp).turns[0].status, "waiting");
   assert.equal(latest(tmp).turns[0].events[0].type, "system");
-  assert.equal(latest(tmp).vehicle, "rail");
+  assert.equal(latest(tmp).vehicle, "balloon");
   assert.equal(latest(tmp).region, "Asia");
   assert.equal(latest(await rpc("pause", { id })).turns[0].status, "paused");
   await rpc("notes", { id, notes: "Local check" });
@@ -98,7 +98,7 @@ try {
   assert.equal(latest(await rpc("state")).notes, "Local check");
   assert.match(latest(await rpc("state")).noteStamp.source, /Researcher/);
   assert.ok(latest(await rpc("state")).noteStamp.at > 0);
-  assert.equal(latest(await rpc("state")).vehicle, "rail");
+  assert.equal(latest(await rpc("state")).vehicle, "balloon");
   for (const asset of [
     "rail",
     "steamer",

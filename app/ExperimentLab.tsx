@@ -1,4 +1,5 @@
 "use client";
+import Survey from "./Survey";
 import { useLanguage } from "./Language";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -17,7 +18,7 @@ import { createPortal } from "react-dom";
 import { StudyBuilder, type ReviewLab } from "./StudyBuilder";
 import { fieldFor, type Field } from "../lib/fields";
 import type { Voyage } from "../lib/model";
-type LabPage = "builder" | "quick" | "mobility";
+type LabPage = "survey" | "builder" | "quick" | "mobility";
 import { MobilityLab } from "./MobilityLab";
 import type { LabInput, SavedLab } from "../lib/labHistory";
 import { isMobility, timingProposal } from "../lib/routes";
@@ -42,7 +43,7 @@ export function ExperimentLab({
   resetKey?: string;
   archive?: (run: LabInput) => void;
 }) {
-  const { ui, language, setLanguage } = useLanguage();
+  const { ui, language } = useLanguage();
 
   const zh = language === "zh-CN";
   const [page, go] = useState<LabPage>("builder"),
@@ -67,12 +68,13 @@ export function ExperimentLab({
   const ref = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const [restored, restore] = useState<SavedLab>();
+  const [survey, makeSurvey] = useState("");
   const [routeQuestion, setRouteQuestion] = useState("");
 
   const [setup, set] = useState<Setup>(() => setupFor(question)),
     [runs, save] = useState<Snapshot[]>([]),
     [note, write] = useState(""),
-    [choice, choose] = useState("Revise"),
+    [choice, choose] = useState("No decision"),
     [open, show] = useState(false);
   const [recent, remember] = useState("");
   const alerts = setup.metric === "alerts",
@@ -95,7 +97,7 @@ export function ExperimentLab({
       setRouteQuestion(question);
       prefill(question);
       write("");
-      choose("Revise");
+      choose("No decision");
       remember(question);
     }
     const task = voyage?.turns.find(
@@ -123,7 +125,12 @@ export function ExperimentLab({
     function read() {
       const params = new URLSearchParams(location.search),
         next = params.get("lab");
-      if (next === "builder" || next === "mobility" || next === "quick") {
+      if (
+        (next === "survey" && !!survey) ||
+        next === "builder" ||
+        next === "mobility" ||
+        next === "quick"
+      ) {
         go(next);
         selectRun(Number(params.get("run")));
         show(true);
@@ -136,11 +143,19 @@ export function ExperimentLab({
       window.removeEventListener("popstate", read);
       window.removeEventListener("atlas-lab-close", read);
     };
-  }, [resetKey]);
+  }, [resetKey, survey]);
   useEffect(() => {
     const start = (event: Event) => {
       opener.current = document.activeElement as HTMLElement;
-      const detail = (event as CustomEvent<number | SavedLab>).detail;
+      const draft = (event as CustomEvent).detail?.survey;
+      if (typeof draft === "string") {
+        restore(undefined);
+        makeSurvey(draft);
+        navigate("survey");
+        return;
+      }
+      const detail = (event as CustomEvent<number | SavedLab | "mobility">)
+        .detail;
       if (detail && typeof detail === "object") {
         restore({ ...detail });
         if (detail.kind === "quick") {
@@ -151,7 +166,10 @@ export function ExperimentLab({
         navigate(detail.kind);
       } else {
         restore(undefined);
-        launch(detail || 0);
+        if (detail === "mobility") {
+          setRouteQuestion("");
+          navigate("mobility");
+        } else launch(detail || 0);
       }
     };
     window.addEventListener("atlas-lab", start);
@@ -161,7 +179,9 @@ export function ExperimentLab({
     if (open) {
       ref.current?.querySelector<HTMLElement>("h1")?.focus();
       ref.current
-        ?.querySelector(".exScroll:not([hidden]),.studyScroll")
+        ?.querySelector(
+          ":scope > .exScroll, .routeHost:not([hidden]) .exScroll, .builderHost:not([hidden]) .studyScroll",
+        )
         ?.scrollTo(0, 0);
     }
   }, [open, page, run]);
@@ -198,7 +218,7 @@ export function ExperimentLab({
           name: setup.options[i].name,
         })),
       });
-      choose("Revise");
+      choose("No decision");
       write("");
     }
   }
@@ -225,25 +245,13 @@ export function ExperimentLab({
                     : ui("Mobility lab")
                   : ui("Experiment lab")}
               </h1>
-              {mobility && (
-                <button
-                  className="labLang"
-                  lang={zh ? "en" : "zh-Hans"}
-                  onClick={() => setLanguage(zh ? "en" : "zh-CN")}
-                >
-                  {zh ? "EN" : "中文"}
-                </button>
-              )}
-              {page !== "builder" && (
-                <button
-                  className="labHome"
-                  onClick={() => navigate("builder", run)}
-                >
-                  {zh && mobility ? "实验设计" : ui("Builder")}
-                </button>
-              )}
             </div>
             {issue && <small role="alert">{issue}</small>}
+            {page === "survey" && (
+              <div className="exScroll" tabIndex={0}>
+                <Survey key={survey} question={survey} expanded />
+              </div>
+            )}
             <div className="routeHost" hidden={!mobility}>
               <MobilityLab
                 zh={zh}
@@ -465,21 +473,10 @@ export function ExperimentLab({
                       )}
                     </p>
                   </details>
-                  <div
-                    className="exBar"
-                    role="group"
-                    aria-label={ui("Your decision")}
-                  >
-                    {["Revise", "Test with users", "Hold"].map((c) => (
-                      <button
-                        key={c}
-                        aria-pressed={choice === c}
-                        onClick={() => choose(c)}
-                      >
-                        {ui(c)}
-                      </button>
-                    ))}
-                  </div>
+                  <Survey
+                    key={setup.question + language}
+                    question={setup.question}
+                  />
                   <label>
                     {ui("Feedback")}
                     <textarea

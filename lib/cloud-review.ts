@@ -728,3 +728,108 @@ export async function testFree(token: string, signal: AbortSignal) {
     active.delete(lock);
   }
 }
+
+// Browser-scoped custom models. Only opaque handles enter HttpOnly cookies.
+type Extra = {
+  base: string;
+  model: string;
+  key: string;
+  label: string;
+  expires: number;
+};
+const slots = globalThis as typeof globalThis & {
+  foggSlots?: Map<string, Extra>;
+};
+const extras = (slots.foggSlots ??= new Map<string, Extra>());
+export function customSlot(base: string, model: string, key: string) {
+  const token = randomBytes(32).toString("hex");
+  const label = new URL(base).hostname + " · " + model;
+  extras.set(token, {
+    base,
+    model,
+    key,
+    label,
+    expires: Date.now() + 8 * 3600000,
+  });
+  setTimeout(() => extras.delete(token), 8 * 3600000).unref();
+  return {
+    token,
+    label,
+    cookie:
+      "fogg_extra_" +
+      createHash("sha256").update(label).digest("hex").slice(0, 20),
+  };
+}
+export function customList(headers: Headers) {
+  return (headers.get("cookie") || "").split(/;\s*/).flatMap((pair) => {
+    const [cookie, token] = pair.split("=");
+    const agent = cookie.startsWith("fogg_extra_") && extras.get(token);
+    return agent && agent.expires > Date.now()
+      ? [{ cookie, token, label: agent.label }]
+      : [];
+  });
+}
+export function dropExtra(token: string) {
+  extras.delete(token);
+}
+export function specialistSession(headers: Headers, label: string) {
+  if (label === "Mistral" || label === "Grok") {
+    const provider = label === "Mistral" ? "mistral" : "grok";
+    const token =
+      headers
+        .get("cookie")
+        ?.match(
+          new RegExp(
+            "(?:^|;\\s*)fogg_review_" + provider + "=([a-f0-9]{64})(?:;|$)",
+          ),
+        )?.[1] || "";
+    if (connected(provider, token)) return token;
+  } else return customList(headers).find((x) => x.label === label)?.token;
+}
+export async function paidWorker(
+  label: string,
+  token: string,
+  prompt: string,
+  signal: AbortSignal,
+) {
+  const provider =
+    label === "Mistral" ? "mistral" : label === "Grok" ? "grok" : undefined;
+  const session = sessions.get(token),
+    custom = extras.get(token);
+  const target =
+    provider && session?.provider === provider
+      ? { ...providers[provider], key: session.key }
+      : custom?.label === label && custom.expires > Date.now()
+        ? { ...custom, base: custom.base + "/" }
+        : undefined;
+  if (!target) throw Error("Reconnect this agent in Other agents.");
+  if (provider) reserve(provider, token);
+  const res = await fetch(target.base + "chat/completions", {
+    method: "POST",
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + target.key,
+    },
+    body: JSON.stringify({
+      model: target.model,
+      max_tokens: 1600,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  }).catch(() => null);
+  const data = res?.ok ? await res.json().catch(() => null) : null;
+  if (session) meter(session.ledgerId, res, data);
+  const result = data?.choices?.[0]?.message?.content;
+  if (
+    typeof result !== "string" ||
+    !result.trim() ||
+    result.includes(target.key) ||
+    data?.choices?.[0]?.finish_reason === "length"
+  )
+    throw Error(
+      "Agent returned no usable answer. Check usage before retrying.",
+    );
+  return result.trim().slice(0, 24000);
+}

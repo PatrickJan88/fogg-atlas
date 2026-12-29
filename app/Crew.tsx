@@ -143,9 +143,6 @@ export function IndividualAPIs({ open }: { open: (name: string) => void }) {
           />
         ))}
       </ul>
-      <button className="textbtn" onClick={() => open("API costs")}>
-        {ui("Review costs")} <CaretRight />
-      </button>
     </>
   );
 }
@@ -213,7 +210,7 @@ export default function Crew({
       </div>
       {roles ? (
         <>
-          <p>{ui("Choose a role for your next task.")}</p>
+          <p>{ui("Assign models for new tasks.")}</p>
           {children}
         </>
       ) : (

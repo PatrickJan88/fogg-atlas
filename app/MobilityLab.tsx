@@ -1,4 +1,5 @@
 "use client";
+import Survey from "./Survey";
 import { useEffect, useMemo, useRef, useState } from "react";
 import RouteComparison from "./RouteComparison";
 import StreetView from "./StreetView";
@@ -45,7 +46,7 @@ export function MobilityLab({
 }) {
   const tr = (en: string, cn: string) => (zh ? cn : en);
   const labels = zh ? ["地面", "高处", "行人"] : eventNames;
-  const names = zh ? ["传统盲杖", ...aids.slice(1)] : aids;
+  const names = zh ? ["传统盲杖", "传感器盲杖", "计算机视觉盲杖"] : aids;
   const decisionLabel = (v: string) =>
     zh
       ? ({ Revise: "修改", "Plan a study": "规划研究", Hold: "暂缓" }[v] ?? v)
@@ -60,7 +61,7 @@ export function MobilityLab({
   const [seconds, seek] = useState(0),
     [speed, rate] = useState(1),
     [playing, play] = useState(false);
-  const [decision, decide] = useState("Revise"),
+  const [decision, decide] = useState("No decision"),
     [feedback, note] = useState(""),
     [runs, save] = useState<Trial[]>([]);
   useEffect(() => {
@@ -70,7 +71,7 @@ export function MobilityLab({
     rememberCounts([4, 3, 10]);
     seek(0);
     play(false);
-    decide(restore?.decision ?? "Revise");
+    decide(restore?.decision ?? "No decision");
     note(restore?.feedback ?? "");
   }, [question, proposal, restore]);
   const result = useMemo(
@@ -727,8 +728,8 @@ export function MobilityLab({
           <summary>{tr("Method and sources", "方法与来源")}</summary>
           <p>
             {tr(
-              "All aids share one timed street. The cane uses short-range cues, WeWALK adds an alert and Glide can steer earlier. People move independently in eight direction groups. A missed cue can lead to contact. Counts refer to potential encounters.",
-              "同一街道、同一时钟。盲杖近距离探路，WeWALK 增加预警，Glide 可提前转向。行人独立行走，分八组方向。漏检可能导致接触。事件数表示潜在相遇次数。",
+              "All aids share one timed street. The model assumes short-range cues for the traditional cane, alerts for the sensor cane and earlier guidance for the computer vision cane. People move independently in eight direction groups. A missed cue can lead to contact. Counts refer to potential encounters.",
+              "同一街道、同一时钟。模型假设传统盲杖近距离探路，传感器盲杖提供预警，计算机视觉盲杖可提前引导。行人独立行走，分八组方向。漏检可能导致接触。事件数表示潜在相遇次数。",
             )}
           </p>
           <p>
@@ -747,75 +748,13 @@ export function MobilityLab({
             ))}
           <p>
             {tr("Source", "来源")} · {design.source}.{" "}
-            <a
-              href="https://wewalk.io/en/product/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              WeWALK
-            </a>{" "}
-            {tr("and", "与")}{" "}
-            <a href="https://glidance.io/" target="_blank" rel="noreferrer">
-              Glidance
-            </a>{" "}
             {tr(
-              "describe product features. No performance rates come from these sites.",
-              "仅供了解产品功能，未用于设定漏检率。",
+              "Simulated assumptions only. No real device performance was measured.",
+              "仅为模拟假设，未测量真实设备性能。",
             )}
           </p>
         </details>
-        <details>
-          <summary>
-            {tr("Trust, stigma and everyday use", "信任、污名与日常体验")}
-          </summary>
-          <p>
-            {tr(
-              "Co-design these prompts with blind and low-vision people. Obtain consent before collecting responses elsewhere.",
-              "请与盲人和低视力人士共同设计问题。在其他地方收集回答前须征得同意。",
-            )}
-          </p>
-          <ul>
-            <li>
-              {tr(
-                "When would you rely on a cue or double-check it?",
-                "什么时候你会相信提示，什么时候会再确认？",
-              )}
-            </li>
-            <li>
-              {tr(
-                "How, if at all, might other people’s reactions affect your choice?",
-                "他人的反应是否影响你的选择？如果有，如何影响？",
-              )}
-            </li>
-            <li>
-              {tr(
-                "What feels familiar or out of place in your daily routine?",
-                "哪些体验符合或不符合你的日常习惯？",
-              )}
-            </li>
-          </ul>
-          <small>
-            {tr(
-              "These questions require human input. No participant records are collected here.",
-              "这些问题需要真人回答。此处不收集参与者数据。",
-            )}
-          </small>
-        </details>
-        <div
-          className="exBar"
-          role="group"
-          aria-label={tr("Your decision", "你的决定")}
-        >
-          {["Revise", "Plan a study", "Hold"].map((c) => (
-            <button
-              key={c}
-              aria-pressed={decision === c}
-              onClick={() => decide(c)}
-            >
-              {decisionLabel(c)}
-            </button>
-          ))}
-        </div>
+        <Survey key={design.question + zh} question={design.question} />
         <label>
           {tr("Researcher feedback", "研究者反馈")}
           <textarea

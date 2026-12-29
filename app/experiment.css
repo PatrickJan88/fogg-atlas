@@ -1087,3 +1087,23 @@ body .account .experiment button {
 .versionValues small {display:block;margin:4px 0;font-weight:700}
 .versionReview .row {position:sticky;bottom:0;padding:12px 0;background:var(--paper);gap:10px;flex-wrap:wrap}
 @media (max-width:620px){.versionValues {grid-template-columns:1fr;gap:4px}}
+
+#lab-page .experiment .exScroll,#lab-page .experiment .studyScroll {min-height:0;flex:1 1 0;overflow-y:auto;scroll-padding-block:20px;padding-bottom:40px}
+#lab-page .experiment .exScroll {grid-auto-rows:max-content;align-content:start}
+#lab-page .experiment textarea {min-height:84px;max-height:45dvh;overflow-y:auto;resize:vertical;scroll-margin-block:22px}
+.experiment .ratingSurvey {display:block;min-width:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.experiment .ratingSurvey summary{font-weight:750;cursor:pointer}
+.ratingSurvey > * + * {margin-top:14px}
+.ratingSurvey fieldset {min-width:0;margin-inline:0;padding:14px 0;border:0;border-top:1px solid var(--line)}
+.ratingSurvey legend{font-weight:700}
+.ratingSurvey textarea {display:block;width:100%;font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);padding:10px;border-radius:10px}
+.ratingSurvey .ratingGrid {display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;margin:10px 0}
+.ratingGrid label {position:relative;cursor:pointer;display:grid}
+.ratingGrid label input[type=radio]{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ratingGrid span{border:1px solid var(--line);text-align:center;border-radius:9px;line-height:38px}
+.ratingGrid input:checked + span {background:var(--lime);color:#161616;border-color:#161616}
+.ratingGrid input:focus-visible + span {outline:3px solid #5386ff}
+@media(max-width:680px){.ratingSurvey .ratingGrid {grid-template-columns:repeat(6,minmax(0,1fr))}}
+.atlasScreen > main #lab-page:has(.experiment:not([hidden])) {height:100%;max-height:100%}
+#lab-page .experiment .exFooter {flex-shrink:0}
+#lab-page .experiment .routeScroll > label:has(textarea) {min-height:max-content;scroll-margin-block:20px}

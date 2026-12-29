@@ -2407,7 +2407,7 @@ function cityscape(id, alternate = false) {
   seed = id * 21;
   const night = (id === 41 || id === 17 || id === 62) !== alternate,
     modern = id === 60 || id === 62;
-  const [sky, haze, sun, far, mid, near, sea, lit, leaf] =
+  const [sky, haze, sun, far, mid, near, sea, lit] =
     id === 17
       ? night
         ? [
@@ -2782,14 +2782,6 @@ function cityscape(id, alternate = false) {
         b(x + I(12) - 6, 138 + I(41), 2 + I(10), 1, pick([lit, mid, orange]));
     }
   }
-  for (const s of [-1, 1])
-    for (let i = 0; i < 62; i++) {
-      let x = s === -1 ? i : 539 - i,
-        y = 142 + floor(i * 0.6);
-      oval(x, y, 8, 9, near);
-      oval(x, y - 5, 7, 5, i % 6 === 0 ? leaf : near);
-      b(x, y - 7, 1, 1, lit);
-    }
   if (alternate) return save("city-" + id + (night ? "-night" : "-day"));
   save(
     {

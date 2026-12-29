@@ -1,4 +1,5 @@
 "use client";
+import { subjective } from "./Survey";
 import { useLanguage, LanguagePicker } from "./Language";
 
 import {
@@ -14,12 +15,12 @@ import {
 } from "./Evidence";
 import React, { useEffect, useRef, useState } from "react";
 import "./atlas.css";
-import Hub, { arrivals } from "./Homeland";
+
 import "./screen.css";
 import Portrait from "./Portrait";
-import CustomAgent from "./CustomAgent";
+import CustomAgent, { customCall } from "./CustomAgent";
 import { framework } from "../lib/framework";
-import { fields, examples, fieldFor, type Field } from "../lib/fields";
+import { fields, fieldFor, type Field } from "../lib/fields";
 import EmptyState from "./EmptyState";
 import { ExperimentLab } from "./ExperimentLab";
 import { Dictation } from "./Dictation";
@@ -39,9 +40,9 @@ import {
   providers,
   reviewers,
   CloudSettings,
+  useConnection,
   CloudReview,
   GrokScout,
-  CostOverview,
   ScoutReport,
 } from "./Cloud";
 import Crew, { IndividualLink, IndividualAPIs } from "./Crew";
@@ -59,12 +60,13 @@ import { searchReward } from "../lib/discovery";
 import {
   stops,
   usesGemini,
+  outsideAgent,
+  cargo,
   cities,
   continents,
   transport,
   backdrop,
   roleName,
-  factories,
 } from "../lib/model";
 import EvidenceBoard from "./Board";
 import Rich from "./Rich";
@@ -77,7 +79,6 @@ import {
   MapTrifold,
   Books,
   UsersThree,
-  GearSix,
   CaretDown,
   CaretRight,
   ArrowUpRight,
@@ -120,7 +121,6 @@ import {
   presets as englishPresets,
   fleet,
   vehicleArt,
-  type Vehicle,
   type Mode,
   type Paper,
   type Role,
@@ -218,48 +218,32 @@ function Scenery({
   scene,
   night,
   small = false,
-  ride = "balloon",
   openMap,
 }: {
   scene: number;
   night?: boolean;
   small?: boolean;
-  ride?: Vehicle;
   openMap?: () => void;
 }) {
   const { ui } = useLanguage();
-  function vehicle(type: Vehicle, className: string) {
-    const src = vehicleArt(scene, type);
-    if (!openMap) return <img src={src} className={className} alt="" />;
-    return (
-      <button
-        className={"mapRide " + className}
-        aria-haspopup="dialog"
-        aria-label={
-          ui("World map · Set research region") + " · " + ui(fleet[type])
-        }
-        title={ui("World map")}
-        onClick={openMap}
-      >
-        <img src={src} alt="" />
-      </button>
-    );
-  }
-  const water =
-    ride === "steamer" || ride === "clipper" || ride === "riverboat";
+  const balloon = vehicleArt(scene);
   return (
     <div className={small ? "scenery mini" : "scenery"} aria-hidden={!openMap}>
       <img src={backdrop(scene, night)} className="land" alt="" />
-      {vehicle("balloon", ride === "balloon" ? "balloon" : "balloon distant")}
-      {ride !== "balloon" && (
-        <div className={"crossing " + (water ? "water" : "road")}>
-          <img
-            src={water ? "/harbor.png" : "/viaduct.png"}
-            className="surface"
-            alt=""
-          />
-          {vehicle(ride, "carriage " + ride)}
-        </div>
+      {openMap ? (
+        <button
+          className="mapRide balloon"
+          aria-haspopup="dialog"
+          aria-label={
+            ui("World map · Set research region") + " · " + ui(fleet.balloon)
+          }
+          title={ui("World map")}
+          onClick={openMap}
+        >
+          <img src={balloon} alt="" />
+        </button>
+      ) : (
+        <img src={balloon} className="balloon" alt="" />
       )}
     </div>
   );
@@ -285,6 +269,8 @@ export default function Home() {
     proceed: (sources: Paper[]) => void;
   }>();
   const [fileToRead, setFileToRead] = useState<File>();
+  const [comparison, compare] = useState("");
+  const [measure, measureBy] = useState("");
   const [privateInput, setPrivateInput] = useState(false);
   const [methodTask, inspectMethods] = useState<number>();
   function explain(t?: Turn) {
@@ -300,10 +286,10 @@ export default function Home() {
     [background, setBackground] = useState<number | null>(null),
     [region, setRegion] = useState(""),
     [mobilePane, showPane] = useState("Research"),
-    [pending, setPending] = useState<Paper[]>([]),
     [external, setExternal] = useState(true),
     [reviewer, setReviewer] = useState(false),
-    [freeCrew, setFreeCrew] = useState(false),
+    [assignments, assign] = useState<Record<string, string>>({}),
+    [labMode, setLabMode] = useState(false),
     [target, setTarget] = useState<Turn["target"]>("Auto");
   const [menu, setMenu] = useState(""),
     [views, setViews] = useState<string[]>([]),
@@ -314,6 +300,38 @@ export default function Home() {
     [issue, setIssue] = useState(""),
     [busy, setBusy] = useState(false),
     [loaded, setLoaded] = useState(false);
+  const grok = useConnection("grok", modal + page),
+    mistral = useConnection("mistral", modal + page);
+  const [extras, setExtras] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    function list() {
+      customCall({ action: "list" })
+        .then((r) => {
+          if (live) setExtras(r.labels ?? []);
+        })
+        .catch(() => {
+          if (live) setExtras([]);
+        });
+    }
+    list();
+    const interval = setInterval(list, 60000);
+    return () => {
+      live = false;
+      clearInterval(interval);
+    };
+  }, [modal, page]);
+  const available = [
+    ...(grok.ready ? ["Grok"] : []),
+    ...(mistral.ready ? ["Mistral"] : []),
+    ...extras,
+  ];
+  const currentAssignments = Object.fromEntries(
+    Object.entries(assignments).filter(
+      ([, name]) =>
+        name === "Codex" || name === "Gemini" || available.includes(name),
+    ),
+  );
   const [attached, setAttached] = useState<Paper[]>([]),
     [paper, setPaper] = useState<Paper>(),
     [results, setResults] = useState<Paper[]>([]),
@@ -334,11 +352,9 @@ export default function Home() {
   const { theme, night, choose } = useAppearance();
   const scene = useHomeScene(background),
     ride = transport(scene);
-  const hub = page.startsWith("hub/") ? Number(page.slice(4)) : -1;
   const [paperBack, backTo] = useState("");
 
   const trips = data.voyages.filter((v) => v.factory == null);
-  const jobs = data.voyages.filter((v) => v.factory != null);
   const labTask = (v: Voyage) =>
     v.turns.some(
       (t) =>
@@ -368,7 +384,6 @@ export default function Home() {
       };
     })
     .sort((a, b) => b.updated - a.updated);
-  const openHub = (i: number) => route("hub/" + i);
   function openPaper(p: Paper) {
     const from = location.hash;
     backTo(from);
@@ -417,7 +432,7 @@ export default function Home() {
           mode,
           external: false,
           reviewer: reviewer && data.agy,
-          freeCrew,
+          assignments: currentAssignments,
           sources: t.sources,
           target: t.target,
           scene,
@@ -511,14 +526,13 @@ export default function Home() {
         const [voyageId, task] = fragment.slice(7).split("/chat/");
         setId(voyageId);
         if (task) setChatTime(Number(task));
-      } else if (/^hub\/[0-3]$/.test(fragment)) setPage(fragment);
-      else setPage(pages.some((x) => x === fragment) ? fragment : "Explore");
+      } else setPage(pages.some((x) => x === fragment) ? fragment : "Explore");
     }
     locate();
     window.addEventListener("hashchange", locate);
     setExternal(prefs.external !== false);
     setReviewer(prefs.teamMode !== false);
-    setFreeCrew(prefs.freeCrew === true);
+    if (prefs.assignments) assign(prefs.assignments);
     refresh();
     function onPress(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -552,7 +566,7 @@ export default function Home() {
           region,
           external,
           teamMode: reviewer,
-          freeCrew,
+          assignments,
           audit,
         }),
       );
@@ -564,7 +578,7 @@ export default function Home() {
     region,
     external,
     reviewer,
-    freeCrew,
+    assignments,
     audit,
     loaded,
   ]);
@@ -625,6 +639,9 @@ export default function Home() {
   function clearDraft() {
     setChange("");
     setQuestion("");
+    compare("");
+    measureBy("");
+    setLabMode(false);
     setWriting(undefined);
     setPrivateInput(false);
     setAttached([]);
@@ -698,31 +715,6 @@ export default function Home() {
       setBusy(false);
     }
   }
-  function order(
-    factory: number,
-    sources: Paper[],
-    question: string,
-    mode: Mode,
-  ) {
-    act(
-      {
-        action: "start",
-        field,
-        factory,
-        audit,
-        sources,
-        question,
-        mode,
-        external: false,
-        reviewer: reviewer && data.agy,
-        freeCrew,
-      },
-      (r) => {
-        setPending([]);
-        route("Voyages", r.id);
-      },
-    );
-  }
   function reviewSimulation(
     brief: string,
     buildStudy = false,
@@ -740,7 +732,7 @@ export default function Home() {
         external: false,
         mode: mode === "Step by step" ? mode : "Review plan",
         reviewer: reviewer && data.agy,
-        freeCrew,
+        assignments: currentAssignments,
         scene,
         target: "Auto",
         sources: [],
@@ -792,7 +784,7 @@ export default function Home() {
         mode,
         external,
         reviewer: reviewer && data.agy,
-        freeCrew,
+        assignments: currentAssignments,
         target,
         id,
         scene,
@@ -814,6 +806,7 @@ export default function Home() {
     );
   }
   function prefer(role: Role | "Auto", prompt = "") {
+    setLabMode(false);
     if (page !== "Explore") route("Explore");
     setQuestion(prompt);
     setTarget(role);
@@ -879,7 +872,7 @@ export default function Home() {
     setIssue("");
   }
   function lookup(n = 0) {
-    if (lib === "Papers" && !q.trim()) return;
+    if (lib !== "Zotero" && !q.trim()) return;
     act(
       {
         action: lib === "Zotero" ? "zotero" : "search",
@@ -896,7 +889,7 @@ export default function Home() {
   const allPapers = React.useMemo(
     () => [
       ...new Map(
-        [...(data.found ?? []), ...arrivals(data)].map((p) => [p.id, p]),
+        [...(data.found ?? []), ...cargo(data)].map((p) => [p.id, p]),
       ).values(),
     ],
     [data],
@@ -905,8 +898,8 @@ export default function Home() {
     lib === "Zotero"
       ? results
       : unique([
-          ...results,
-          ...allPapers.filter((p) =>
+          ...(lib === "Search history" ? results : []),
+          ...(lib === "Papers" ? data.library : allPapers).filter((p) =>
             [p.title, p.authors, p.year, p.origin]
               .join(" ")
               .toLowerCase()
@@ -962,7 +955,7 @@ export default function Home() {
     return (
       <>
         <div className="tabs libraryTabs">
-          {["Papers", "Zotero"].map((name) => (
+          {["Papers", "Search history", "Zotero"].map((name) => (
             <button
               key={name}
               disabled={busy}
@@ -978,7 +971,7 @@ export default function Home() {
           className="search row"
           onSubmit={(e) => {
             e.preventDefault();
-            if (lib === "Zotero") lookup();
+            if (lib !== "Papers") lookup();
           }}
         >
           <MagnifyingGlass />
@@ -998,24 +991,22 @@ export default function Home() {
               setOffset(0);
             }}
           />
-          <button
-            type={lib === "Zotero" ? "submit" : "button"}
-            onClick={lib === "Papers" ? () => lookup() : undefined}
-            className="dark"
-            disabled={busy || (lib === "Papers" && !q.trim())}
-          >
-            {ui(
-              lib === "Papers" ? "Search online" : q ? "Search" : "Load items",
-            )}
-          </button>
+          {lib !== "Papers" && (
+            <button
+              type="submit"
+              className="dark"
+              disabled={busy || (lib !== "Zotero" && !q.trim())}
+            >
+              {ui(
+                lib === "Search history"
+                  ? "Search online"
+                  : q
+                    ? "Search"
+                    : "Load items",
+              )}
+            </button>
+          )}
         </form>
-        {q.trim() && lib === "Papers" && (
-          <small>
-            {ui(
-              "Online searches use Crossref, OpenAlex and Europe PMC. Results stay in Papers.",
-            )}
-          </small>
-        )}
         {lib === "Zotero" && (
           <p className="muted">
             {ui("Open Zotero and enable local access in Advanced settings.")}
@@ -1035,14 +1026,18 @@ export default function Home() {
                 lib === "Zotero" && !searched
                   ? "Browse Zotero"
                   : !q && !searched
-                    ? "No papers yet"
+                    ? lib === "Search history"
+                      ? "No search history"
+                      : "No papers yet"
                     : "No matching papers",
               )}
               detail={
                 lib === "Zotero" && !searched
                   ? "Choose papers to import."
                   : !q
-                    ? "Save a paper from a search or add a PDF."
+                    ? lib === "Search history"
+                      ? "Search online to find papers."
+                      : "Save a paper from a search or add a PDF."
                     : "Try another title, author or keyword."
               }
             >
@@ -1102,15 +1097,20 @@ export default function Home() {
     prefer(clear ? "Auto" : start[2], prompt);
   }
   function dailyTask() {
-    const draft = !!(
-      question.trim() ||
-      attached.length ||
-      privateInput ||
-      target !== "Auto"
-    );
-    const recent = !draft && data.voyages.find((v) => v.turns.length);
+    const draft =
+      !labMode &&
+      !!(
+        question.trim() ||
+        attached.length ||
+        privateInput ||
+        target !== "Auto"
+      );
+    const recent =
+      !labMode && !draft && data.voyages.find((v) => v.turns.length);
     const last = recent ? recent.turns.at(-1) : undefined;
-    const example = ui(examples[field]);
+    const example = ui(
+      "Compare three white canes: traditional, sensor-assisted and computer vision",
+    );
     const recentTitle =
       recent && recent.turns.some((t) => t.access?.private)
         ? "Private task"
@@ -1123,14 +1123,17 @@ export default function Home() {
         ? last.status === "waiting"
           ? "Review"
           : "Open task"
-        : "Try example";
+        : "Open lab";
     return (
       <button
         className="dailyTask"
         onClick={() => {
           if (draft) explain();
           else if (recent) route("Voyages", recent.id);
-          else prefer("Auto", example);
+          else
+            window.dispatchEvent(
+              new CustomEvent("atlas-lab", { detail: "mobility" }),
+            );
         }}
       >
         <span className="crewPair" aria-hidden="true">
@@ -1140,12 +1143,12 @@ export default function Home() {
         <span className="dailyCopy">
           <small>
             {draft
-              ? privateInput || !external
+              ? labMode || privateInput || !external
                 ? ui("Online search off")
                 : ui("Online search enabled")
               : last
                 ? ui("Latest task · ") + ui(taskLabel(last))
-                : ui("Example question")}
+                : ui("Example lab")}
           </small>
           <strong>
             {draft
@@ -1166,36 +1169,91 @@ export default function Home() {
       </button>
     );
   }
+  function labForm() {
+    return (
+      <form
+        className="composer labStart"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (busy || running || !comparison.trim() || !measure.trim()) return;
+          if (subjective(measure)) {
+            const focus =
+              language === "zh-CN"
+                ? "比较" +
+                  comparison.trim() +
+                  "时，参与者如何评价" +
+                  measure.trim() +
+                  "？"
+                : "How do participants rate " +
+                  measure.trim() +
+                  " when comparing " +
+                  comparison.trim() +
+                  "?";
+            window.dispatchEvent(
+              new CustomEvent("atlas-lab", { detail: { survey: focus } }),
+            );
+            return;
+          }
+          const brief =
+            language === "zh-CN"
+              ? "提出可检验的假设并模拟实验。\n比较条件: " +
+                comparison.trim() +
+                "\n结果指标: " +
+                measure.trim()
+              : "Propose a testable hypothesis and simulate this experiment.\nComparison: " +
+                comparison.trim() +
+                "\nOutcome: " +
+                measure.trim();
+          reviewSimulation(brief, true);
+        }}
+      >
+        <label>
+          {ui("What will you compare?")}
+          <input
+            required
+            maxLength={1500}
+            placeholder={ui("e.g. Reading with and without notifications")}
+            value={comparison}
+            onChange={(e) => compare(e.target.value)}
+          />
+        </label>
+        <label>
+          {ui("What will you measure?")}
+          <input
+            required
+            maxLength={500}
+            placeholder={ui("e.g. Correct answers (%)")}
+            value={measure}
+            onChange={(e) => measureBy(e.target.value)}
+          />
+        </label>
+        <div className="row spread">
+          <small>
+            {ui(
+              subjective(measure)
+                ? "Draft a survey for human feedback."
+                : "Review the hypothesis before running.",
+            )}
+          </small>
+          <button
+            className="primary"
+            disabled={
+              !loaded ||
+              running ||
+              busy ||
+              !comparison.trim() ||
+              !measure.trim()
+            }
+          >
+            {ui("Create lab")}
+          </button>
+        </div>
+      </form>
+    );
+  }
   function composer() {
     return (
       <div className="composer">
-        {page === "Explore" && (
-          <div
-            className="taskChoices"
-            role="group"
-            aria-label={ui("Quick starts")}
-          >
-            {presets.slice(shift, shift + 4).map((item, j) => (
-              <button
-                key={item[0]}
-                aria-label={ui(item[0])}
-                aria-pressed={selectedStart === item}
-                title={item[1].trim() + "…"}
-                onClick={() => chooseStart(item)}
-              >
-                <img alt="" src={"/kit" + j + ".png"} />
-                <span>{ui(item[0])}</span>
-              </button>
-            ))}
-            <button
-              aria-label={ui("Shuffle quick starts")}
-              title={ui("More quick starts")}
-              onClick={() => setShift(shift ? 0 : 4)}
-            >
-              <Shuffle />
-            </button>
-          </div>
-        )}
         {((page === "Explore" && region) ||
           privateInput ||
           attached.length > 0 ||
@@ -1238,9 +1296,7 @@ export default function Home() {
           placeholder={
             voyage
               ? ui("Ask a follow-up or redirect the crew…")
-              : ui(
-                  "Ask a question or try “Simulate a busy street with a white cane”",
-                )
+              : ui("Ask a research question…")
           }
           onChange={(e) => {
             if (selectedStart && !e.target.value.startsWith(selectedStart[1]))
@@ -1297,15 +1353,6 @@ export default function Home() {
                   }}
                 >
                   <Notebook /> {ui("From Zotero")}
-                </button>
-                <button
-                  aria-pressed={privateInput}
-                  onClick={() => {
-                    setPrivateInput(!privateInput);
-                    setMenu("");
-                  }}
-                >
-                  {ui("Mark as sensitive")} {privateInput && <Check />}
                 </button>
                 {page === "Explore" && !privateInput && (
                   <button
@@ -1390,10 +1437,16 @@ export default function Home() {
               onClick={() => setExternal(!external)}
             >
               <Globe />
-              <span>{external ? ui("Web on") : ui("Web off")}</span>
             </button>
           ) : (
-            <span className="jobtag">{ui("Web off")}</span>
+            <span
+              className="jobtag"
+              role="img"
+              aria-label={ui("Web off")}
+              title={ui("Web off")}
+            >
+              ⊘
+            </span>
           )}
           {!voyage && (
             <button
@@ -1497,7 +1550,7 @@ export default function Home() {
               {v.factory != null ? (
                 <img src="/club.png" className="mini" alt="" />
               ) : (
-                <Scenery scene={v.scene} ride={v.vehicle} small />
+                <Scenery scene={v.scene} small />
               )}
               <div className="grow">
                 <strong className="voyageName" title={v.title}>
@@ -1564,9 +1617,7 @@ export default function Home() {
             return (
               <button
                 key={p}
-                aria-current={
-                  (hub >= 0 ? "Explore" : page) === p ? "page" : undefined
-                }
+                aria-current={page === p ? "page" : undefined}
                 onClick={() => {
                   if (p === "Library") changeLib("Papers");
                   route(p);
@@ -1591,18 +1642,12 @@ export default function Home() {
           />
           <button
             aria-label={ui("Settings")}
-            className="round settings"
+            title={ui("Settings")}
+            aria-haspopup="dialog"
             onClick={() => {
               setPreferredEmail(undefined);
               setModal("Settings");
             }}
-          >
-            <GearSix />
-          </button>
-          <button
-            aria-label={ui("Research progress")}
-            title={ui("Research progress")}
-            onClick={() => setModal("Research progress")}
           >
             <Portrait role="Director" />
           </button>
@@ -1624,11 +1669,7 @@ export default function Home() {
         <div id="lab-page" />
         {page === "Explore" && (
           <>
-            <section
-              className={
-                "hero s" + scene + (ride === "balloon" ? "" : " traveling")
-              }
-            >
+            <section className={"hero s" + scene}>
               {minimal ? (
                 <button
                   className="textbtn minimalMap"
@@ -1639,7 +1680,6 @@ export default function Home() {
               ) : (
                 <Scenery
                   scene={scene}
-                  ride={ride}
                   night={night}
                   openMap={() => setModal("World map")}
                 />
@@ -1650,68 +1690,67 @@ export default function Home() {
                   {ui("What’s the plan today?")}
                   <i className="star" />
                 </h1>
-                {composer()}
+                <div
+                  className="tabs exploreModes"
+                  role="group"
+                  aria-label={ui("Mode")}
+                >
+                  {["Tasks", "Lab"].map((name, i) => (
+                    <button
+                      key={name}
+                      aria-pressed={labMode === !!i}
+                      className={labMode === !!i ? "active" : ""}
+                      onClick={() => {
+                        setLabMode(!!i);
+                        setIssue("");
+                        setMenu("");
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector<HTMLElement>(
+                              ".journey .composer input:not([type=file]),.journey textarea",
+                            )
+                            ?.focus(),
+                        );
+                      }}
+                    >
+                      {ui(name)}
+                    </button>
+                  ))}
+                </div>
+                {labMode ? labForm() : composer()}
               </div>
             </section>
             <div className="homeDeck">
-              {dailyTask()}
-              <div className="row clubHeading">
-                <h2>{ui("Knowledge Club")}</h2>
-                {!!pending.length && (
-                  <button
-                    className="textbtn pendingPapers"
-                    onClick={() => setPending([])}
-                    aria-label={ui("Clear selected papers")}
-                  >
-                    {pending.length} {ui("selected")} <X />
-                  </button>
-                )}
-                <button
-                  className="textbtn"
-                  onClick={() => {
-                    changeLib("Papers");
-                    route("Library");
-                  }}
+              {!labMode && (
+                <div
+                  className="taskChoices"
+                  role="group"
+                  aria-label={ui("Quick starts")}
                 >
-                  {ui("Papers ·")} {allPapers.length}
-                </button>
-              </div>
-              <div className="hubs">
-                {factories.map((f, i) => (
-                  <button key={f.name} onClick={() => openHub(i)}>
-                    <img src={"/hub" + i + ".png"} alt="" />
-                    <span>{ui(f.name)}</span>
+                  {presets.slice(shift, shift + 4).map((item, j) => (
+                    <button
+                      key={item[0]}
+                      aria-label={ui(item[0])}
+                      aria-pressed={selectedStart === item}
+                      title={item[1].trim() + "…"}
+                      onClick={() => chooseStart(item)}
+                    >
+                      <img alt="" src={"/kit" + j + ".png"} />
+                      <span>{ui(item[0])}</span>
+                    </button>
+                  ))}
+                  <button
+                    aria-label={ui("Shuffle quick starts")}
+                    title={ui("More quick starts")}
+                    onClick={() => setShift(shift ? 0 : 4)}
+                  >
+                    <Shuffle />
                   </button>
-                ))}
-              </div>
+                </div>
+              )}
+              {dailyTask()}
             </div>
           </>
-        )}
-        {hub >= 0 && (
-          <Hub
-            key={hub}
-            hub={hub}
-            data={data}
-            busy={busy}
-            initialMode={mode}
-            reviewer={reviewer && data.agy}
-            launch={order}
-            choosePaper={openPaper}
-            depart={() => route("Explore")}
-            selected={pending}
-            select={setPending}
-            history={
-              jobs.some((v) => v.factory === hub) ? (
-                voyageRows(jobs.filter((v) => v.factory === hub))
-              ) : (
-                <EmptyState
-                  icon="/club.png"
-                  title={ui("No tasks here yet")}
-                  detail="Choose a paper to start this Club activity."
-                />
-              )
-            }
-          />
         )}
         {page === "Voyages" && !voyage && (
           <section className="wrap sub">
@@ -1781,21 +1820,37 @@ export default function Home() {
             }}
           >
             <div className="crew frame">
-              {team.map((r) => (
-                <button key={r} onClick={() => prefer(r)}>
-                  <Portrait role={r} />
-                  <h3>
-                    {ui(r)}
-                    <ArrowUpRight />
-                  </h3>
-                  <p>{ui(roles[r])}</p>
-                  <small>
-                    {r === "Critic" && reviewer && data.agy
-                      ? "Gemini"
-                      : "Codex"}
-                  </small>
-                </button>
-              ))}
+              {team
+                .filter((r) => r !== "Director")
+                .map((r) => (
+                  <div className="roleChoice" key={r}>
+                    <button onClick={() => prefer(r)}>
+                      <Portrait role={r} />
+                      <h3>{ui(r)}</h3>
+                      <p>{ui(roles[r])}</p>
+                    </button>
+                    <select
+                      aria-label={ui(r)}
+                      value={
+                        available.includes(currentAssignments[r])
+                          ? currentAssignments[r]
+                          : reviewer && data.agy
+                            ? (currentAssignments[r] ??
+                              (r === "Critic" ? "Gemini" : "Codex"))
+                            : "Codex"
+                      }
+                      onChange={(e) =>
+                        assign({ ...assignments, [r]: e.target.value })
+                      }
+                    >
+                      <option>Codex</option>
+                      <option disabled={!reviewer || !data.agy}>Gemini</option>
+                      {available.map((name) => (
+                        <option key={name}>{name}</option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
             </div>
           </Crew>
         )}
@@ -1820,18 +1875,8 @@ export default function Home() {
         {voyage && turn && !chat && (
           <section className="wrap lab">
             <div className="row spread">
-              <button
-                className="textbtn"
-                onClick={() =>
-                  voyage.factory != null
-                    ? openHub(voyage.factory)
-                    : route("Voyages")
-                }
-              >
-                <ArrowLeft />
-                {voyage.factory != null
-                  ? factories[voyage.factory].name
-                  : ui("My tasks")}
+              <button className="textbtn" onClick={() => route("Voyages")}>
+                <ArrowLeft /> {ui("My tasks")}
               </button>
               <div className="row">
                 {" "}
@@ -1881,7 +1926,7 @@ export default function Home() {
               {voyage.factory != null ? (
                 <img src="/club.png" className="mini" alt="" />
               ) : (
-                <Scenery small scene={voyage.scene} ride={voyage.vehicle} />
+                <Scenery small scene={voyage.scene} />
               )}
               <h1 title={voyage.title}>{voyage.title}</h1>
             </div>
@@ -1891,8 +1936,8 @@ export default function Home() {
                 <div className="returned">
                   <span>
                     <img
-                      src={vehicleArt(voyage.scene, voyage.vehicle)}
-                      title={fleet[voyage.vehicle ?? "balloon"]}
+                      src={vehicleArt(voyage.scene)}
+                      title={ui(fleet.balloon)}
                       alt=""
                     />
                     {returned.length}{" "}
@@ -1911,27 +1956,25 @@ export default function Home() {
                   <button
                     className="dark"
                     onClick={() => {
-                      setPending(
-                        returned.filter((p) => p.abstract).slice(0, 2),
-                      );
-                      route("Explore");
+                      changeLib("Search history");
+                      route("Library");
                     }}
                   >
-                    {ui("Go to Knowledge Club")} <ArrowRight />
+                    {ui("Search history")}
                   </button>
                 </div>
               )}
             {voyage.factory == null && running && (
               <div className="airlane">
                 <img
-                  src={vehicleArt(voyage.scene, voyage.vehicle)}
-                  title={fleet[voyage.vehicle ?? "balloon"]}
+                  src={vehicleArt(voyage.scene)}
+                  title={ui(fleet.balloon)}
                   alt=""
                 />
                 <span>
                   {next?.kind === "judge"
-                    ? ui("Returning to the Knowledge Club")
-                    : fleet[voyage.vehicle ?? "balloon"] +
+                    ? ui("Preparing results")
+                    : ui(fleet.balloon) +
                       " · " +
                       (voyage.region || "Worldwide")}
                 </span>
@@ -2117,9 +2160,7 @@ export default function Home() {
                                 <details className="extraReview">
                                   <summary>{ui("Optional AI checks")}</summary>
                                   <small>
-                                    {ui(
-                                      "OpenRouter uses free models. Paid checks need approval.",
-                                    )}
+                                    {ui("Paid checks need approval.")}
                                   </small>
                                   <div className="row flex">
                                     {t.external && voyage.factory == null && (
@@ -2298,18 +2339,20 @@ export default function Home() {
                                         }
                                       >
                                         <Play weight="fill" />
-                                        {t.checkpoint
-                                          ? ui("Continue")
-                                          : t.clarify
-                                            ? ui("Continue planning")
-                                            : t.status === "waiting"
-                                              ? t.mode === "Review plan"
-                                                ? ui("Approve plan")
-                                                : ui("Approve ") +
-                                                  roleName(next?.role)
-                                              : t.routerFailed
-                                                ? ui("Retry free models")
-                                                : ui("Resume")}
+                                        {outsideAgent(t, next)
+                                          ? ui("Review request")
+                                          : t.checkpoint
+                                            ? ui("Continue")
+                                            : t.clarify
+                                              ? ui("Continue planning")
+                                              : t.status === "waiting"
+                                                ? t.mode === "Review plan"
+                                                  ? ui("Approve plan")
+                                                  : ui("Approve ") +
+                                                    roleName(next?.role)
+                                                : t.routerFailed
+                                                  ? ui("Retry free models")
+                                                  : ui("Resume")}
                                       </button>
                                       {next?.kind === "audit" && (
                                         <button
@@ -2321,8 +2364,8 @@ export default function Home() {
                                           {ui("Skip local check")}
                                         </button>
                                       )}
-                                      {t.status === "error" &&
-                                        t.reviewer &&
+                                      {(outsideAgent(t, next) ||
+                                        (t.status === "error" && t.reviewer)) &&
                                         next?.kind !== "audit" && (
                                           <button
                                             className="pill"
@@ -2518,12 +2561,14 @@ export default function Home() {
                               {s.role !== "Search" && (
                                 <span className="tagline">
                                   {s.provider ||
+                                    outsideAgent(turn, s) ||
                                     (freeSpecialist(turn, s)
                                       ? "OpenRouter"
                                       : usesGemini(
                                             s.role,
                                             turn.reviewer,
                                             voyage.factory,
+                                            turn.assignments,
                                           )
                                         ? "Gemini"
                                         : voyage.factory != null && i === 0
@@ -2782,7 +2827,7 @@ export default function Home() {
             </div>
           )}
           {modal === "Add papers" && library()}
-          {modal === "API costs" && <CostOverview />}
+
           {modal === "Search with Grok" && voyage && turn && (
             <GrokScout
               key={turn.time}
@@ -2823,31 +2868,36 @@ export default function Home() {
             (p) =>
               modal === cloud[p].name + " API" && (
                 <div className="preferences" key={p}>
-                  {p === "openrouter" && (
-                    <label>
-                      <span>
-                        {ui("Use OpenRouter for tasks")}
-                        <small>
-                          {reviewer && data.agy
-                            ? ui("Free models · approve each task")
-                            : ui("Enable Gemini collaboration first")}
-                        </small>
-                      </span>
-                      <input
-                        type="checkbox"
-                        role="switch"
-                        checked={freeCrew && reviewer && data.agy}
-                        disabled={!(reviewer && data.agy)}
-                        onChange={(e) => setFreeCrew(e.target.checked)}
-                      />
-                    </label>
-                  )}
                   <CloudSettings provider={p} expanded email={preferredEmail} />
                 </div>
               ),
           )}
-          {modal === "Add agent" && <CustomAgent />}
-          {modal === "Other agents" && <IndividualAPIs open={drillDown} />}
+          {modal === "Add agent" && (
+            <CustomAgent added={() => setModal("Other agents")} />
+          )}
+          {modal === "Other agents" && (
+            <>
+              <IndividualAPIs open={drillDown} />
+              {extras.map((name) => (
+                <div key={name} className="row spread">
+                  <span style={{ overflowWrap: "anywhere" }}>{name}</span>
+                  <button
+                    className="pill"
+                    onClick={async () => {
+                      try {
+                        await customCall({ action: "remove", label: name });
+                        setExtras((xs) => xs.filter((x) => x !== name));
+                      } catch (e) {
+                        report(e);
+                      }
+                    }}
+                  >
+                    {ui("Disconnect")}
+                  </button>
+                </div>
+              ))}
+            </>
+          )}
           {modal === "Accounts & usage" && (
             <Connections
               other={<IndividualLink open={() => drillDown("Other agents")} />}
@@ -3001,6 +3051,13 @@ export default function Home() {
                 <h3 className="prefHeading">{ui("Accounts & privacy")}</h3>
                 <button
                   className="settingLink"
+                  onClick={() => drillDown("Research progress")}
+                >
+                  <span>{ui("Research progress")}</span>
+                  <CaretRight />
+                </button>
+                <button
+                  className="settingLink"
                   onClick={() => drillDown("Accounts & usage")}
                 >
                   <span>
@@ -3049,7 +3106,7 @@ export default function Home() {
           )}
           {modal === "Research progress" && (
             <div className="passport">
-              <Scenery scene={scene} ride={ride} night={night} />
+              <Scenery scene={scene} night={night} />
               <h3>{ui("Research passport")}</h3>
               <div className="row spread">
                 <b>
@@ -3174,7 +3231,7 @@ export default function Home() {
                   {ui("Open original paper")} <ArrowSquareOut />
                 </a>
               )}
-              {modal !== "Evidence board" && hub < 0 && (
+              {modal !== "Evidence board" && (
                 <button className="primary" onClick={() => attach(paper)}>
                   {attached.some((x) => x.id === paper.id)
                     ? ui("Remove from question")

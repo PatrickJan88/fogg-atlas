@@ -22,6 +22,7 @@ import {
 } from "@phosphor-icons/react";
 import {
   usesGemini,
+  outsideAgent,
   modeName,
   roleName,
   type Paper,
@@ -229,11 +230,12 @@ export default function TaskChat({
               const logged = events.some((e) => e.step === i);
               const provider =
                 s.provider ??
+                outsideAgent(t, s) ??
                 (s.role === "Search"
                   ? "Public search"
                   : freeSpecialist(t, s)
                     ? "OpenRouter"
-                    : usesGemini(s.role, t.reviewer, v.factory)
+                    : usesGemini(s.role, t.reviewer, v.factory, t.assignments)
                       ? "Gemini"
                       : !s.kind && i === 0 && v.factory != null && s.result
                         ? "Club"

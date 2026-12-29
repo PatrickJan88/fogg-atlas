@@ -113,7 +113,7 @@ const respond = (prompt) => {
   promptBytes += Buffer.byteLength(prompt);
   if (expectedScope && prompt.includes(expectedScope)) scopedCalls++;
   if (
-    prompt.includes("WeWALK") &&
+    /sensor|传感器/i.test(prompt) &&
     prompt.includes("Compile one interactive what-if study")
   ) {
     assert(prompt.includes("Keep the three conditions"));
@@ -127,15 +127,17 @@ const respond = (prompt) => {
       driver: { name: "Obstacles", unit: "per walk", min: 0, max: 30 },
       start: 10,
       factors: [{ name: "Assumed miss rate", unit: "%", min: 0, max: 100 }],
-      conditions: ["White cane", "WeWALK Smart Cane 2", "Glide"].map(
-        (name) => ({ name, values: [20] }),
-      ),
+      conditions: [
+        "Traditional white cane",
+        "White cane with sensor",
+        "White cane with computer vision",
+      ].map((name) => ({ name, values: [20] })),
       formula: ["x", "a", "*", 100, "/"],
       assumption: "Equal hypothetical rates.",
       limit: "Trust and stigma require participant input.",
     });
   }
-  if (prompt.includes("WeWALK") && prompt.includes("Role: Critic.")) {
+  if (/sensor|传感器/i.test(prompt) && prompt.includes("Role: Critic.")) {
     assert(prompt.includes("Challenge the baseline"));
     return "Trust needs participant feedback. The rates have no empirical calibration.";
   }
@@ -157,7 +159,7 @@ const respond = (prompt) => {
       query: "sound attention",
       alternate: "sound reading",
       assignments: roles.map((role) => ({
-        ...(prompt.includes("WeWALK")
+        ...(/sensor|传感器/i.test(prompt)
           ? { difficulty: role === "Critic" ? "critical" : "routine" }
           : {}),
         role,
@@ -536,6 +538,103 @@ async function runCase([name, question, mode], opts = {}) {
   assert((await connection("status")).connected);
   const initial = await connection("status");
   assert.equal(initial.usage.requests, 50);
+  if (!pilot && !process.argv.includes("--personas")) {
+    for (const librarian of ["Codex", "Gemini"]) {
+      const params = {
+        ...common,
+        freeCrew: false,
+        mode: "Autonomous",
+        question: cases[0][1],
+        assignments: {
+          Librarian: librarian,
+          Critic: "Codex",
+          Theorist: "Codex",
+          Methodologist: "Codex",
+          Advocate: "Codex",
+        },
+      };
+      const first = await raw("start", params);
+      const job = first.ask
+        ? await raw("start", { ...params, permission: first.ask.token })
+        : first;
+      const t = await finish(job.id);
+      assert.equal(
+        t.steps.find((s) => s.role === "Librarian")?.provider,
+        librarian,
+      );
+      assert.equal(t.steps.find((s) => s.role === "Critic")?.provider, "Codex");
+      assert.equal(
+        t.steps.find((s) => s.role === "Head of PM")?.provider,
+        "Gemini",
+      );
+      assert.equal(requests, 0);
+    }
+    const previousFetch = global.fetch,
+      previousSession = session;
+    const cloud = app("./lib/cloud-review.ts");
+    for (const provider of ["mistral", "grok", "custom"]) {
+      let charges = 0;
+      const model = provider === "grok" ? "grok-4.7" : "mistral-small-latest";
+      global.fetch = async (url, options) => {
+        if (url.includes("/models"))
+          return Response.json(
+            provider === "grok" ? { id: model } : { data: [{ id: model }] },
+          );
+        assert(url.endsWith("/chat/completions"));
+        assert.equal(options.redirect, "error");
+        charges++;
+        return Response.json({
+          choices: [{ message: { content: "Synthetic specialist answer." } }],
+        });
+      };
+      let name;
+      if (provider === "custom") {
+        const slot = cloud.customSlot(
+          "https://example.invalid/v1",
+          "testModel",
+          fakeKey,
+        );
+        session = slot.cookie + "=" + slot.token;
+        name = slot.label;
+      } else {
+        session =
+          "fogg_review_" +
+          provider +
+          "=" +
+          (await cloud.connect(provider, "", fakeKey));
+        name = provider === "grok" ? "Grok" : "Mistral";
+      }
+      const params = {
+        ...common,
+        freeCrew: false,
+        mode: "Autonomous",
+        question: cases[0][1],
+        assignments: { Librarian: name, Critic: name },
+      };
+      const { id } = await rpc("start", params);
+      let turn = await finish(id);
+      assert.equal(turn.status, "waiting");
+      assert.equal(charges, 0);
+      const pending = await raw("resume", { id });
+      assert.equal(pending.ask.title, "Approve one paid request?");
+      assert.equal(charges, 0);
+      await raw("resume", { id, permission: pending.ask.token });
+      turn = await finish(id);
+      assert.equal(charges, 1);
+      assert.equal(turn.status, "waiting");
+      assert(turn.steps.some((s) => s.provider === name && s.result));
+      await assert.rejects(
+        raw("resume", { id, permission: pending.ask.token }),
+      );
+      await rpc("solo", { id });
+      await finish(id);
+      assert.equal(charges, 1);
+      console.log(name, "approval and Codex fallback passed");
+    }
+    global.fetch = previousFetch;
+    session = previousSession;
+    console.log("Role overrides passed for Codex and Gemini.");
+  }
   if (pilot) {
     const arm = process.argv[process.argv.indexOf("--pilot") + 1] ?? "C";
     assert(["A", "B", "C"].includes(arm));
@@ -832,7 +931,10 @@ async function runCase([name, question, mode], opts = {}) {
     question: "Create an experiment lab for a white cane",
   };
   for (const [label, answer] of [
-    ["Comparison", "White cane vs WeWALK vs Glide"],
+    [
+      "Comparison",
+      "Traditional white cane vs sensor-assisted cane vs computer vision cane",
+    ],
     ["Outcome", "Missed cues. Study trust and stigma separately."],
   ]) {
     const r = await raw("start", mobility);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "./Language";
-async function call(body: object) {
+export async function customCall(body: object) {
   const r = await fetch("/api/custom", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-fogg": "atlas" },
@@ -9,10 +9,10 @@ async function call(body: object) {
   if (!r.ok) throw Error();
   return r.json();
 }
-export default function CustomAgent() {
+export default function CustomAgent({ added }: { added: () => void }) {
   const { ui } = useLanguage();
   const [urls, list] = useState<string[]>([]),
-    [base, choose] = useState(""),
+    [name, rename] = useState(""),
     [key, enter] = useState(""),
     [models, set] = useState<string[]>([]),
     [model, pick] = useState(""),
@@ -22,13 +22,22 @@ export default function CustomAgent() {
     [answer, show] = useState(""),
     [confirm, ask] = useState(false);
   useEffect(() => {
-    call({ action: "options" })
+    customCall({ action: "options" })
       .then((r) => {
         list(r.urls);
-        choose(r.urls[0]);
       })
       .catch(() => warn(true));
   }, []);
+  const provider = name.trim().toLowerCase().replace(/\/+$/, "");
+  const [endpoint, setEndpoint] = useState("");
+  const known =
+    urls.find(
+      (url) =>
+        url.toLowerCase() === provider ||
+        new URL(url).hostname.split(".").at(-2) === provider,
+    ) ?? "";
+  const base =
+    known || (name.trim() && urls.includes(endpoint) ? endpoint : "");
   async function run() {
     if (busy) return;
     wait(true);
@@ -37,11 +46,11 @@ export default function CustomAgent() {
     ask(false);
     try {
       if (!models.length) {
-        const r = await call({ action: "connect", base, key });
+        const r = await customCall({ action: "connect", base, key });
         set(r.models);
         pick(r.models[0]);
       } else if (confirm) {
-        const r = await call({
+        const r = await customCall({
           action: "ask",
           base,
           key,
@@ -60,30 +69,51 @@ export default function CustomAgent() {
   return (
     <div className="customAgent">
       <small>
-        {ui("Manual review only. Closing this page clears the key.")}
+        {ui(
+          "Add a model to Crew for up to 8 hours. Each request needs approval.",
+        )}
       </small>
       <label>
         {ui("API provider")}
-        <select
+        <input
           disabled={busy || !!models.length}
-          value={base}
+          placeholder={ui("Provider name or API base URL")}
+          value={name}
           onChange={(e) => {
-            choose(e.target.value);
+            rename(e.target.value);
+            setEndpoint("");
             enter("");
             warn(false);
           }}
-        >
-          {urls.map((u) => (
-            <option key={u}>{u}</option>
-          ))}
-        </select>
+        />
       </label>
       {!models.length ? (
         <>
+          {!known && provider && (
+            <label>
+              {ui("API base URL")}
+              <input
+                type="url"
+                disabled={busy}
+                value={endpoint}
+                placeholder="https://…"
+                onChange={(e) => {
+                  setEndpoint(e.target.value.trim().replace(/\/+$/, ""));
+                  enter("");
+                  warn(false);
+                }}
+              />
+            </label>
+          )}
           <small>
-            {ui(
-              "For another compatible endpoint, set FOGG_CUSTOM_BASE_URL locally and restart.",
-            )}
+            {base ||
+              (endpoint
+                ? ui(
+                    "Unknown provider. Set FOGG_CUSTOM_BASE_URL locally and restart.",
+                  )
+                : ui(
+                    "Enter OpenAI, Groq, Together, Fireworks or your configured URL.",
+                  ))}
           </small>
           <label>
             {ui("API key")}
@@ -123,6 +153,23 @@ export default function CustomAgent() {
               ))}
             </select>
           </label>
+          <button
+            className="primary"
+            disabled={busy || confirm}
+            onClick={async () => {
+              wait(true);
+              try {
+                await customCall({ action: "add", base, model, key });
+                added();
+              } catch {
+                warn(true);
+              } finally {
+                wait(false);
+              }
+            }}
+          >
+            {ui("Add to crew")}
+          </button>
           <label>
             {ui("Text to review")}
             <textarea

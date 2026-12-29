@@ -1,4 +1,5 @@
 "use client";
+import Survey from "./Survey";
 import { useLanguage } from "./Language";
 
 import { useEffect, useMemo, useState } from "react";
@@ -597,6 +598,7 @@ export function StudyBuilder({
             <>
               <Plot curves={curves} study={study} x={x} setX={setX} />
               <small>{ui(study.limit)}</small>
+              <Survey key={idea || question} question={idea || question} />
               <label>
                 {ui("Researcher feedback")}
                 <textarea

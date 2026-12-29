@@ -130,7 +130,7 @@ async function handle(req: NextRequest) {
     response.cookies.set(cookie, next, {
       httpOnly: true,
       sameSite: "strict",
-      path: provider === "openrouter" ? "/api" : "/api/reviews",
+      path: "/api",
       ...(next ? {} : { maxAge: 0 }),
     });
     return response;

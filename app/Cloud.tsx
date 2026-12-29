@@ -54,7 +54,7 @@ export const cloud = {
   },
 };
 export type Provider = keyof typeof cloud;
-export const providers = Object.keys(cloud) as Provider[];
+export const providers = ["grok", "mistral"] as Provider[];
 export const reviewers = providers.filter((p) => p !== "grok");
 async function request(provider: Provider, payload: Record<string, unknown>) {
   const r = await fetch("/api/reviews", {
@@ -296,58 +296,6 @@ function PricingLink({ provider }: { provider: Provider }) {
     >
       {cloud[provider].name} {ui("pricing")} <ArrowSquareOut size={14} />
     </a>
-  );
-}
-export function CostOverview() {
-  const { ui } = useLanguage();
-
-  return (
-    <div className="costOverview">
-      <strong>{ui("$0 in automatic API spending")}</strong>
-      <p>
-        {ui(
-          "Codex and Gemini use your plans. OpenRouter is free only. Other APIs need approval per chargeable request.",
-        )}
-      </p>
-      <table>
-        <caption>{ui("Reference prices in USD per million tokens")}</caption>
-        <thead>
-          <tr>
-            <th>{ui("Agent")}</th>
-            <th>{ui("Input")}</th>
-            <th>{ui("Output")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {providers.map((p) => (
-            <tr key={p}>
-              <td>
-                <a
-                  className="ref"
-                  href={rates[p].url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {cloud[p].model} <ArrowSquareOut size={14} />
-                </a>
-              </td>
-              <td>${rates[p].input.toFixed(2)}</td>
-              <td>${rates[p].output.toFixed(2)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p>
-        {ui("Grok also charges")} {searchFees.web}
-        {ui(", or")} {searchFees.x}
-        {ui(". One request can include multiple searches.")}
-      </p>
-      <small>
-        {ui(
-          "DeepSeek uses peak rates here. Mistral uses Small 4 as a reference. Rates can change. We can’t verify your free quota. To avoid any extra fees, cancel unless your provider confirms coverage.",
-        )}
-      </small>
-    </div>
   );
 }
 type Quote = {

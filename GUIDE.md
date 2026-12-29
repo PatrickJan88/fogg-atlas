@@ -4,15 +4,18 @@
 
 ## Experiment lab
 
+Use **Lab** to enter a comparison and outcome. For subjective outcomes such as trust, the workspace offers ten editable agreement items drawn from local templates. Review the wording, pilot it with the intended respondents and collect consent before use. The 0–10 controls preview the scale. **Export blank survey** omits preview scores. The open question invites qualitative feedback. No participant responses are generated or saved.
+
+
 Use **Settings → Display → Language** to switch between English (default) and 简体中文. The language is saved in this browser. New crew requests use the selected language. Existing records, paper titles, quotations and notes retain their original text.
 
 On **Explore**, try “Create an experiment lab for interruptions during reading” or “创建一个实验室，对比两种通知方式对阅读时间的影响”. Start with an idea and answer the missing questions, or specify the comparison, outcome and constraints up front. Check the sharing prompt before sending anything. The private workspace asks for plan approval before the crew carries out its assignments. Inspect the proposal in **My tasks → Open simulator**. Check the baseline, units, assumptions and limits before **Approve & run**. Use **Request changes** to submit feedback as a new supervised task.
 
 Use **Explore** for both tasks and experiments. For speech, choose **+ → Dictate idea**, read the browser audio notice and approve dictation. Check the transcript before submitting. If speech recognition is unavailable, use your device’s dictation or type.
 
-* “Simulate a white cane, WeWALK and Glide in rain” prepares a private crew request. Review the inputs before sharing. After the review, choose **Open simulator**. A valid timing suggestion is optional and waits for **Test proposal**.
+* “Simulate traditional, sensor-assisted and computer vision white canes in rain” prepares a private crew request. Review the inputs before sharing. After the review, choose **Open simulator**. A valid timing suggestion is optional and waits for **Test proposal**.
 * “Open a mobility lab in rain” runs a local example without inference. “Open a lab” opens the general builder. Use **Let the crew decide** for a missing comparison or measure when creating an experiment.
-* **My tasks** includes general research, Knowledge Club tasks, crew experiments and explicitly saved runs. The **Lab** label identifies experiments and saved runs. **Save run** in the private workspace stores the inputs locally. Export JSON to retain a versioned copy of the results. Hosted accounts can use local examples through the draft box and export their tab’s runs. They have no access to the Mac’s private history or agents.
+* **My tasks** includes general research, crew experiments and explicitly saved runs. The **Lab** label identifies experiments and saved runs. **Save run** in the private workspace stores the inputs locally. Export JSON to retain a versioned copy of the results. Hosted accounts can use local examples through the draft box and export their tab’s runs. They have no access to the Mac’s private history or agents.
 
 See the [mobility case study and rules for future labs](EXPERIMENT-LAB.md#mobility-case-study).
 
@@ -29,7 +32,6 @@ See the [mobility case study and rules for future labs](EXPERIMENT-LAB.md#mobili
 
 If a paper lacks text, choose **Attach PDF** or **Search online once**. The search sends the displayed DOI or title to scholarly indexes. Review the matching abstract before authorizing any model. An abstract can support a limited summary. Use the PDF for passage checks.
 
-In **Crew → Other agents → OpenRouter → Manage**, **Test free model** checks a fixed prompt without research data. The test and specialist steps may try one other qualifying free model after a transient failure or incomplete response. Both attempts count toward the local cap. Rate limits and credit restrictions stop requests. Choose **Continue with Codex & Gemini** to finish using the current plans. The completed steps stay in task history.
 
 ## Task chat
 
@@ -61,7 +63,7 @@ Expand **Evidence checks** to compare the answer with source passages. Each cite
 
 ## One workspace
 
-Explore and the Knowledge Club share the home screen. Type a topic and choose a quick start in the question box. Select it again to keep just your topic, or shuffle to see four more prompts. Edit the request before starting. The card below the map opens your latest task or offers an example if you have no tasks yet. While drafting, the card shows your search and approval settings. Use the four illustrated hubs to start a task with papers you already have. **My tasks** shows recent trips and workshop history. **Library → Papers** combines saved and returned papers. Long lists and documents scroll inside the workspace. Select a title to open its reader. Close the reader to return to the same selection.
+Choose **Tasks** for a research prompt or **Lab** to describe a comparison and outcome. Quick starts sit below the task box. In **Crew → Specialists**, choose Codex, Gemini or a connected agent for each role. External requests always pause for approval. New tasks use these choices when the model is enabled.
 
 **Settings → Appearance** defaults to **Follow system**. It follows the device’s light or dark appearance. **Light** and **Dark** stay fixed. **Settings → Home background** defaults to **Shuffle cities**. The eight cities rotate every three hours from local midnight in a new order each day. Refreshing or changing the theme keeps the current city. Choose a city to keep it through day and night. Each has its own transport and two palettes. Your background does not affect the research region, questions, sources or agents. Starting a task keeps your background preference.
 
@@ -69,7 +71,7 @@ Explore and the Knowledge Club share the home screen. Type a topic and choose a 
 
 **Hidden gems** appear only for a completed search with an eligible paper nominated by the Director. Excluded and already saved papers are omitted.
 
-Open **Papers** in the [Knowledge Club](http://127.0.0.1:3440/) to find records from completed voyages alongside your saved library. **Papers** omits records excluded on the voyage board. A separately saved copy can still appear. Open a hub, select one to five papers and choose **Review task**. **Methods lab** compares study designs. **Peer review** simulates reviewer feedback. **Theory studio** connects HCI constructs. **Debate hall** tests opposing arguments. Edit the question and choose the level of supervision before starting. Workshop tasks use supplied material with public literature search disabled. Attach full text when the record has only metadata.
+**Library → Papers** shows saved items. **Search history** shows past search results and lets you search online. Save a result to keep it in Papers. Use **Zotero** for local imports.
 
 ## Evidence and privacy
 
@@ -115,7 +117,7 @@ The scheduler rates assignments within each workflow. A rating guides routing an
 | 4 · Complex | Checking validity, merging evidence, assessing confounds | Protected work stays on the included plans. Explicit local reviews stay local. |
 | 5 · Critical | Participant risk, safety decisions, ethics review | The crew must obtain researcher direction before final synthesis. |
 
-These are upper bounds for OpenRouter outputs. The free route requires approval and stops at quota. A stopped request has no paid fallback. Check the actual provider, assignment level and handoffs in task history.
+Check model assignments and handoffs in task history.
 
 The scheduler can combine methods. The planner or project manager can request screening before the main analysis or a draft check after it. After search, the scheduler reassesses whether enough papers are available for two batches. It records changes in task chat. A mixed run can screen papers, debate a claim and check a draft. Workshop roles, optional API permissions and human checkpoints still apply. New shared board notes record the role, provider, time and cited record numbers. Older notes can lack timestamps. A citation means the worker referenced that record, not that the claim is verified.
 
@@ -129,9 +131,8 @@ The default setup supplies no API keys. Your model allowances still apply. The n
 
 In **Crew**, click **Refresh** to read the Codex plan windows and the lowest remaining Gemini allowance. These are account-wide percentages. The CLI providers do not supply exact remaining token counts here. The app checks included capacity before invoking either CLI. It stops if capacity is unavailable or exhausted, or if the Codex account reports an available credit balance or enabled additional usage. Gemini overage credits stay disabled. Resume stopped work after checking your allowance.
 
-**OpenRouter** is an optional additional reviewer. In **Crew → Other agents → OpenRouter → Connect**, use a dedicated [OpenRouter key](https://openrouter.ai/keys). To allow free models to help with tasks, enable **Settings → Other agents → OpenRouter → Use OpenRouter for tasks** with Gemini collaboration enabled. On a completed task open **Optional AI checks → OpenRouter review**, check the content and choose **Review free request**. **Send free request** shares that preview with OpenRouter and its selected provider. The service uses [openrouter/free](https://openrouter.ai/docs/guides/routing/model-variants/free) alone, without any paid backup. The model can change. Direct keys for other services do not transfer. The app caps this route at 50 attempts in a rolling 24-hour window across sessions on this installation. Failed attempts count toward this internal safety cap. The interface only shows provider-reported token figures. [Provider limits](https://openrouter.ai/docs/faq) can differ and take effect sooner. A rate-limit response pauses requests until the supplied retry time, or for 24 hours if unavailable. An expired stop enables a manual retry only.
 
-For Grok, DeepSeek, Mistral and Kimi, free API usage cannot be guaranteed from a connected key. Calls stay blocked until you choose **Review extra fees** and **Accept extra fees once** on the exact task. Choose **Keep stopped** to decline. The local estimate expires after five minutes. A new preview for the same provider replaces the previous one. The server checks the provider, billing choice, task and content again before sending. Errors require a new approval. No background paid retries occur.
+For Grok and Mistral, free API usage cannot be guaranteed from a connected key. Calls stay blocked until you choose **Review extra fees** and **Accept extra fees once** on the exact task. Choose **Keep stopped** to decline. The local estimate expires after five minutes. A new preview for the same provider replaces the previous one. The server checks the provider, billing choice, task and content again before sending. Errors require a new approval. No background paid retries occur.
 
 The local usage ledger stores counters, limits and timestamps separately from session credentials. Token counts are displayed only if returned by the provider. A token rate limit is a short-term capacity measure and does not establish free credit. No remaining token count is inferred from a price or a percentage.
 
@@ -149,9 +150,8 @@ Review the returned links in Task Chat. The results are discovery leads. Verify 
 
 ### Other optional reviewers
 
-**Optional API reviews** are off by default. In **Crew → Other agents** or **Settings → Other agents**, choose **Connect** next to DeepSeek Flash for an evidence audit, Mistral Small for methods feedback or [Kimi K3](https://platform.kimi.ai/docs/guide/kimi-k3-quickstart) for comparing findings and identifying possible gaps in the supplied literature. Use a separate [Kimi API key](https://platform.kimi.ai/console/api-keys) for Kimi. You can also use **Settings → Accounts & usage**. Enter a fresh key directly in the masked field. The preferred Google address is a reminder. Confirm the account in the provider's console. Connecting checks model access with the provider. The key stays in local server memory for up to eight hours or until you disconnect or stop the server. An opaque browser cookie identifies the session.
+Use **Other agents** for Grok search or Mistral review. **Add agent** accepts a provider name and key for manual reviews. For a new host, configure the trusted API base URL first.
 
-After a run, open **Other reviewers** and select **DeepSeek review**, **Mistral review** or **Kimi review** on the latest outcome. Inspect the preview. It contains the question, outcome and up to six short excerpts. The outcome itself may mention excluded papers. Only confirm if the material can be shared. Each confirmation can incur charges. Kimi uses low reasoning effort and a limit of 2,048 output tokens including reasoning. The other reviewers have a 600-token output limit. A saved review stays with the voyage and is included in exports. A review does not change the Director’s conclusion. Use **Request revision** to specify any changes you want.
 
 **Settings** shows Gemini collaboration, autonomy and online search. Open **Accounts & usage** to check sign-ins and Gemini quota. If signed out, choose **Connect** on the Codex or Gemini row and complete authorization in the provider's browser window.
 

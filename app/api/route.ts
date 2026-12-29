@@ -8,7 +8,12 @@ import { fields } from "../../lib/fields";
 import { inWorkspace, localTools, workspace } from "../../lib/access";
 import { checkTask, recordEvent } from "../../lib/activity";
 import { accounts, login } from "../../lib/accounts";
-import { connected, routerCookie } from "../../lib/cloud-review";
+import { outsideAgent } from "../../lib/model";
+import {
+  connected,
+  routerCookie,
+  specialistSession,
+} from "../../lib/cloud-review";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import {
@@ -119,6 +124,46 @@ const requestSchema = z.object({
   sources: z.array(record).max(5).default([]),
   external: z.boolean().default(true),
   reviewer: z.boolean().default(false),
+  assignments: z
+    .object({
+      Librarian: z
+        .string()
+        .max(400)
+        .regex(
+          /^(Codex|Gemini|Grok|Mistral|[a-zA-Z0-9.-]+ · [a-zA-Z0-9._:/-]{1,140})$/,
+        )
+        .optional(),
+      Theorist: z
+        .string()
+        .max(400)
+        .regex(
+          /^(Codex|Gemini|Grok|Mistral|[a-zA-Z0-9.-]+ · [a-zA-Z0-9._:/-]{1,140})$/,
+        )
+        .optional(),
+      Methodologist: z
+        .string()
+        .max(400)
+        .regex(
+          /^(Codex|Gemini|Grok|Mistral|[a-zA-Z0-9.-]+ · [a-zA-Z0-9._:/-]{1,140})$/,
+        )
+        .optional(),
+      Critic: z
+        .string()
+        .max(400)
+        .regex(
+          /^(Codex|Gemini|Grok|Mistral|[a-zA-Z0-9.-]+ · [a-zA-Z0-9._:/-]{1,140})$/,
+        )
+        .optional(),
+      Advocate: z
+        .string()
+        .max(400)
+        .regex(
+          /^(Codex|Gemini|Grok|Mistral|[a-zA-Z0-9.-]+ · [a-zA-Z0-9._:/-]{1,140})$/,
+        )
+        .optional(),
+    })
+    .strict()
+    .optional(),
   freeCrew: z.boolean().default(false),
   target: z.enum(["Auto", ...Object.keys(roles)]).default("Auto"),
   q: z.string().max(804).default(""),
@@ -375,10 +420,21 @@ async function handle(req: Request) {
               : undefined;
           return reply({ missing: { index: missing, sources, consent } });
         }
+        for (const label of Object.values(d.assignments ?? {})) {
+          if (
+            label &&
+            !["Codex", "Gemini"].includes(label) &&
+            !specialistSession(req.headers, label)
+          )
+            throw Error(
+              "Reconnect " + label + " or change the specialist in Crew.",
+            );
+        }
         const t: Turn = {
           language: d.language,
           audit: d.audit,
-          freeCrew: d.freeCrew && d.reviewer,
+          assignments: d.assignments as Turn["assignments"],
+          freeCrew: !d.assignments && d.freeCrew && d.reviewer,
           question: d.question,
           events: [],
           mode: d.mode,
@@ -439,9 +495,7 @@ async function handle(req: Request) {
           t.steps[0].task = "Use the supplied abstract only.";
         }
         if (t.freeCrew && !connected("openrouter", router))
-          throw Error(
-            "Connect OpenRouter in Other agents or turn it off.",
-          );
+          throw Error("Connect OpenRouter in Other agents or turn it off.");
         const ask = authorize(d, v, t);
         if (ask) return reply({ ask });
         if (workshop && !id)
@@ -585,6 +639,7 @@ async function handle(req: Request) {
             t.freeCrew = false;
           }
           if (d.action === "solo") {
+            t.assignments = {};
             t.reviewer = false;
             t.freeCrew = false;
           }
@@ -594,7 +649,16 @@ async function handle(req: Request) {
             throw Error(
               "Choose an option or write your answer before continuing.",
             );
-          const ask = authorize(d, v, t);
+          const labelForStep = outsideAgent(t, step);
+          const token =
+            labelForStep && specialistSession(req.headers, labelForStep);
+          if (labelForStep && !token)
+            throw Error("Reconnect " + labelForStep + " or finish with Codex.");
+          const approval =
+            labelForStep && token
+              ? { label: labelForStep, token, role: step.role }
+              : undefined;
+          const ask = authorize(d, v, t, approval);
           if (ask) return reply({ ask });
           if (step.role === "Search" && !step.result && d.action !== "skip") {
             const terms = d.q || step.task;
@@ -676,7 +740,13 @@ async function handle(req: Request) {
             t.message = "Approve the next step to continue.";
             recordEvent(t, { type: "system", detail: t.message });
             save("voyage", v);
-          } else execute(v, false, router);
+          } else
+            execute(
+              v,
+              false,
+              router,
+              approval && { step, token: approval.token },
+            );
         }
         break;
       }

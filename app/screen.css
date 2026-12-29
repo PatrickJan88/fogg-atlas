@@ -1964,7 +1964,7 @@ body {
 .atlasScreen .landing .taskChoices button:not(:last-child) {
   padding-inline: var(--control-inset);
 }
-.atlasScreen .landing .taskChoices button:not(:last-child) { flex: 1 0 auto; }
+.atlasScreen .landing .taskChoices button:not(:last-child) { flex: 1 1 auto; padding-inline: 8px; }
 .atlasScreen :is(.suggestions, .reviewActions) button,
 .atlasScreen .homeDeck .hubs button span { padding-inline: clamp(8px, 1.6vw, 14px); }
 .atlasScreen .hubs button span { white-space: nowrap; }
@@ -2143,3 +2143,41 @@ body {
 .customAgent :is(select,input,textarea) {width:100%;min-width:0;max-width:100%;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background-color:var(--panel);color:inherit}
 .customAgent select {padding-right:36px}
 .customAgent p {overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* Explore keeps one active workspace and a compact shortcut area. */
+.atlasScreen .landing {grid-template-rows:minmax(0,1fr) auto}
+.atlasScreen .landing .homeDeck {width:min(92%,860px);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:clamp(14px,3vh,32px) 0}
+.atlasScreen .landing .taskChoices {margin:0;width:100%}
+.atlasScreen .landing .taskChoices button:not(:last-child){min-height:42px}
+.atlasScreen .landing .hero .journey {padding:0 0 3vh}
+.atlasScreen .landing .exploreModes {margin:0 auto 14px;align-self:center;background:var(--panel);border:1px solid var(--ink);padding:4px;display:flex;width:fit-content}
+.atlasScreen .landing .exploreModes button{padding:8px 22px;min-width:94px;color:var(--ink)}
+.atlasScreen .landing .exploreModes button.active{background:var(--lime);color:#161616}
+.atlasScreen .landing .composer.labStart {display:grid;gap:12px;height:auto;max-height:none;text-align:left}
+.labStart label {display:grid;gap:5px;font-weight:650;font-size:14px}
+.labStart input,.customAgent input,.roleChoice select {min-width:0;width:100%;padding:10px 12px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:450}
+.labStart small {color:var(--dim)}
+.atlasScreen .composer button.web {width:38px;min-width:38px;padding:0;justify-content:center;position:relative}
+.atlasScreen .composer button.web.off:after {content:"";position:absolute;background:currentColor;width:22px;height:2px;transform:rotate(-45deg)}
+.atlasScreen .crew .roleChoice {display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0}
+.atlasScreen .crew .roleChoice button {flex:1;padding:6px;border:0;box-shadow:none;text-align:left}
+.roleChoice select {padding-right:32px}
+@media(max-height:700px){.atlasScreen .landing .homeDeck{gap:7px;padding:8px 0}.atlasScreen .landing .exploreModes{margin-bottom:6px}.atlasScreen .landing .hero .journey{padding:0}.atlasScreen .landing .composer.labStart{gap:6px}}
+@media(max-height:570px){.atlasScreen .landing .heroTitle{display:none}.atlasScreen .landing{overflow:auto;grid-template-rows:minmax(330px,1fr) auto}}
+.atlasScreen .landing .heroTitle {margin-bottom:clamp(12px,2vh,22px)}
+.permission textarea[aria-label] {min-height:84px;display:block;width:100%;margin:12px 0;padding:12px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:inherit;font:inherit}
+@media(max-width:640px){.atlasScreen .landing .homeDeck{gap:9px;padding:12px 0}.atlasScreen .landing .taskChoices button:not(:last-child){min-height:34px}.labStart .row{gap:8px}.labStart .primary{flex:none}.atlasScreen .crew.frame{grid-template-columns:1fr}}
+
+/* Preserve the native pixel grid and anchor the skyline near the water. */
+.atlasScreen .landing .hero .scenery > img.land {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 68%;transform:none}
+.atlasScreen .landing .hero:is(.s14,.s17,.s60,.s61,.s62,.s8) .scenery > img.land {object-position:7% 68%}
+.atlasScreen .landing .hero.s5 .scenery > img.land {object-position:94% 68%}
+.atlasScreen .account button[aria-haspopup=dialog]{display:grid;place-items:center;min-width:44px;min-height:44px}
+.atlasScreen .account button[aria-haspopup=dialog]:hover .portrait{box-shadow:0 0 0 3px var(--lime)}
+@media(max-width:720px) {
+  .atlasScreen .landing .heroTitle {padding:5px 10px;border-radius:12px;background:color-mix(in srgb,var(--paper) 89%,transparent);color:var(--ink);text-shadow:none}
+  .atlasScreen .landing .heroTitle .star {display:none}
+}
+@media(min-aspect-ratio: 9/4) {
+  .atlasScreen .landing .hero[class] .scenery > img.land {object-position:50% 20%}
+}

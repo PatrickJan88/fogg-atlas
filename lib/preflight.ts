@@ -110,9 +110,7 @@ export function clarify(
     kind: "goal",
     original,
     missingTopic: template || (!hasContext && missing),
-    question: template
-      ? "Choose a topic"
-      : "Choose a goal",
+    question: template ? "Choose a topic" : "Choose a goal",
     choices: template
       ? []
       : hasContext
@@ -221,7 +219,12 @@ export function lookupPermission(d: RequestInfo, owner = "local") {
       allow: "Send search once",
     });
 }
-export function authorize(d: RequestInfo, v: Voyage, t: Turn) {
+export function authorize(
+  d: RequestInfo,
+  v: Voyage,
+  t: Turn,
+  paid?: { label: string; token: string; role: string },
+) {
   const fresh = d.action === "start" || d.action === "revise";
   const previous = (fresh ? v.turns : v.turns.slice(0, -1)).slice(-3);
   const board = Object.entries(v.board ?? {}).filter(
@@ -279,6 +282,20 @@ export function authorize(d: RequestInfo, v: Voyage, t: Turn) {
     for (const step of t.steps)
       if (step.role === "Search" && !step.result)
         step.result = "Online search disabled to protect private information.";
+  }
+  if (paid) {
+    const ask = confirm(d, [v.id, t.time, t.events?.length, scope, paid], {
+      title: "Approve one paid request?",
+      items: [
+        paid.label + " · " + paid.role,
+        t.steps.find((s) => !s.result)?.task || t.question,
+      ],
+      detail:
+        "This provider may charge you. It will receive the question, relevant excerpts, notes and crew replies. No automatic retries.",
+      allow: "Approve one request",
+    });
+    if (!ask) t.access = { scope, count: inputs.length, private: !!isPrivate };
+    return ask;
   }
   if (!isPrivate && !inputs.length && !t.freeCrew) {
     t.access = { scope, count: 0, private: false };
